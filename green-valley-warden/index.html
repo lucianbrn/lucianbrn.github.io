@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>GREEN VALLEY — Hybrid Warden Tower Defense</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Oswald:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<style>
+:root{--panel:#1e170d;--sand:#e8c07a;--cream:#fff6d6;--green:#4ade80;--green2:#16a34a;--gold:#f59e0b}
+*{box-sizing:border-box} body{margin:0;background:#0f0b06;color:var(--cream);font-family:Inter,system-ui,sans-serif}
+button{min-height:44px}
+.top{padding:16px 16px 8px;max-width:1240px;margin:0 auto}
+.eyebrow{letter-spacing:.22em;font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase}
+h1{font-family:Rye,serif;font-size:clamp(36px,6vw,64px);line-height:.9;margin:6px 0;color:var(--sand);text-shadow:3px 3px 0 #7c2d12}
+.sub{max-width:820px;color:#d6c7a8;line-height:1.5;font-size:15px}.sub b{color:#fff}
+.verdict{max-width:1240px;margin:4px auto 0;padding:0 12px}
+.verdictGrid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px}
+@media(max-width:800px){.verdictGrid{grid-template-columns:1fr}}
+.vcard{background:#1c150b;border:1px solid #3d2e16;border-radius:14px;padding:14px}
+.vcard.win{border:2px solid var(--green);background:#14240f;box-shadow:0 0 0 4px rgba(74,222,128,.12)}
+.vcard h3{margin:0 0 4px;font-family:Oswald,sans-serif;letter-spacing:.06em;font-size:15px}
+.vcard p{margin:0;color:#cbbfa0;line-height:1.5;font-size:13.5px}
+.vtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:#3a2c12;color:#fde68a;margin-bottom:6px}
+.win .vtag{background:var(--green);color:#052e12}
+.layout{max-width:1240px;margin:0 auto;padding:10px 12px 24px;display:grid;grid-template-columns:1fr 340px;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pill{background:#241a0e;border:1px solid #4a3517;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}
+.pill span{color:var(--sand)} .pill.green span{color:var(--green)}
+.viewbar{display:flex;gap:6px;background:#241a0e;border:1px solid #4a3517;border-radius:999px;padding:5px;margin-bottom:10px}
+.viewbar button{flex:1;border:0;border-radius:999px;background:transparent;color:#d6c7a8;font-weight:800;cursor:pointer;padding:10px 6px;font-size:13px}
+.viewbar button.on{background:var(--green2);color:#fff}
+.viewbar button small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.canvasWrap{background:#1a1206;border:3px solid #6b4f1f;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.6);aspect-ratio:920/600}
+#gl{position:absolute;inset:0} #gl canvas{width:100%!important;height:100%!important;display:block;touch-action:none}
+.badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);border:1px solid var(--green);color:#fff;font-weight:800;font-size:12px;padding:7px 10px;border-radius:999px;pointer-events:none;z-index:3}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;color:#fff;text-shadow:0 0 8px #000;pointer-events:none;z-index:3;display:none}
+#minimap{position:absolute;right:10px;bottom:10px;width:168px;height:110px;background:rgba(10,8,4,.82);border:1px solid #6b4f1f;border-radius:10px;z-index:3;display:none}
+@media(max-width:560px){#minimap{width:118px;height:78px}}
+#modeHint{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.72);color:#e7dcc0;font-size:12px;padding:7px 10px;border-radius:8px;max-width:62%;pointer-events:none;z-index:3;line-height:1.4}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:800;cursor:pointer;background:var(--sand);color:#1a1206}
+.btn.primary{background:var(--green2);color:white;font-size:15px;padding:12px 20px}
+.btn.fire{background:#dc2626;color:#fff;font-size:15px;padding:12px 20px}
+.btn.dark{background:#2e2312;color:#fff;border:1px solid #5a431e}
+.btn:disabled{opacity:.45}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid #3d2e16;border-radius:16px;padding:14px}
+.card h3{margin:0 0 8px;font-family:Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--sand)}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.towerBtn{text-align:left;background:#2b2110;border:1px solid #4b3818;color:#fff;border-radius:12px;padding:10px;cursor:pointer}
+.towerBtn.sel{outline:3px solid var(--green);background:#1f3319}
+.towerBtn b{display:block;font-size:13px}.towerBtn small{color:#cbbd97;line-height:1.3;display:block;margin-top:3px}.cost{color:var(--gold);font-weight:800;font-size:12px}
+.marshal{display:flex;gap:10px}.avatar{width:52px;height:52px;border-radius:50%;background:#365314;display:grid;place-items:center;font-size:28px;flex-shrink:0;border:2px solid var(--green)}
+.quote{font-style:italic;color:#e7dcc0;line-height:1.45;font-size:14px}
+.powers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.power{background:#3b1d0f;border:1px solid #7c2d12;color:#fff;border-radius:12px;padding:10px 6px;cursor:pointer;font-weight:800;font-size:12px}
+.power small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center}
+.dpad button{background:#2e2312;color:#fff;border:1px solid #5a431e;border-radius:12px;font-size:20px;cursor:pointer}
+.log{height:110px;overflow:auto;font-size:12px;line-height:1.5;color:#d8c9a3;background:#150f07;border-radius:10px;padding:8px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.legend span{border:1px solid #444;padding:4px 7px;border-radius:999px}
+.story{max-width:1240px;margin:0 auto;padding:0 14px 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:800px){.story{grid-template-columns:1fr}}
+.story div{background:#1c150b;border-radius:14px;padding:16px;border:1px solid #33270f}
+.story h4{margin:0 0 6px;color:var(--green)}.story p{color:#cbbfa0;line-height:1.55;font-size:14px;margin:0}
+.kbd{background:#000;padding:2px 6px;border-radius:6px;border:1px solid #555;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="eyebrow">New Mexico • 1887 • Chile-Powered Tower Defense — Now Hybrid 3D</div>
+<h1>GREEN VALLEY<br>WARDEN</h1>
+<p class="sub">You are the <b>Engineer-Warden</b>. Protect the <b style="color:#4ade80">Green Core</b>, farm chiles for <b>Scoville power</b>, command <b>Biscuit the Golden Retriever</b>, and survive <b>50 nights</b> — New Mexico desert, California redwoods, and a lost WWII bunker under White Sands. Now in the camera you asked for: <b>build from above, fight over your own shoulder.</b></p>
+</div>
+
+<section class="verdict" aria-label="Camera verdict">
+<div class="verdictGrid">
+<div class="vcard"><span class="vtag">A — PURE BIRD'S-EYE</span><h3>🗺️ Best builder. Worst fight.</h3><p>Perfect for placing 20 plots and reading lanes — but you never <i>feel</i> a wave. You're a cursor, not a Warden. This was the old build, and it's why it felt flat.</p></div>
+<div class="vcard"><span class="vtag">B — PURE THIRD-PERSON (GTA-STYLE)</span><h3>🤠 Best fight. Worst builder.</h3><p>Hovering behind your head, a little up above you, is exactly right for shooting, dodging, and High Noon duels. But building a whole base from ground level is slow, fiddly, and miserable on a phone.</p></div>
+<div class="vcard win"><span class="vtag">C — HYBRID ★ MY HONEST VERDICT</span><h3>🔀 Build high. Fight low. Don't pick one.</h3><p><b>C wins — and B lives inside it.</b> COMMAND view for planning, WARDEN view (that exact GTA over-the-shoulder camera) for combat, AUTO that flies you down when a night starts and lifts you back up to rebuild. That's what's live below — press <span class="kbd">TAB</span> and try both.</p></div>
+</div>
+</section>
+
+<div class="layout">
+<main>
+<div class="hud">
+<div class="pill">❤️ CORE <span id="hp">20</span></div>
+<div class="pill">🔩 SCRAP <span id="scrap">180</span></div>
+<div class="pill green">🌶️ SCOVILLE <span id="scov">60</span></div>
+<div class="pill">🌙 NIGHT <span id="wave">0 / 50</span></div>
+<div class="pill">📍 <span id="act">ACT I — NEW MEXICO</span></div>
+<div class="pill">🐕 BISCUIT LV <span id="dogLv">1</span></div>
+</div>
+
+<div class="viewbar" role="group" aria-label="Camera mode">
+<button id="vCommand">🗺️ COMMAND<small>Bird's-eye • Build &amp; plan</small></button>
+<button id="vWarden">🤠 WARDEN<small>Over-shoulder • Fight</small></button>
+<button id="vAuto" class="on">🔀 AUTO — HYBRID<small>Build by day, fight by night</small></button>
+</div>
+
+<div class="canvasWrap">
+<div id="gl"></div>
+<div class="badge" id="viewBadge">🔀 AUTO • 🗺️ COMMAND</div>
+<div id="crosshair">＋</div>
+<canvas id="minimap" width="336" height="220"></canvas>
+<div id="modeHint">COMMAND: Click a gold plot to build. WASD moves the Warden.</div>
+</div>
+
+<div class="controls">
+<button class="btn primary" id="startBtn">▶ START NIGHT</button>
+<button class="btn fire" id="fireBtn">🔫 FIRE</button>
+<button class="btn" id="speedBtn">Speed: 1×</button>
+<button class="btn dark" id="pauseBtn">⏸ Pause</button>
+<button class="btn dark" id="resetBtn">↺ Restart Campaign</button>
+</div>
+<p style="font-size:13px;color:#b8a888;line-height:1.6"><span class="kbd">TAB</span> / <span class="kbd">V</span> switch camera • <span class="kbd">1</span> Command <span class="kbd">2</span> Warden <span class="kbd">3</span> Auto<br>
+<b style="color:#fff">COMMAND:</b> <span class="kbd">W A S D</span> move • click a gold plot to build, click a tower to select it.<br>
+<b style="color:#fff">WARDEN (GTA-style):</b> <span class="kbd">W</span> forward <span class="kbd">S</span> back • <span class="kbd">A</span>/<span class="kbd">D</span> turn • drag on the field to look/turn • <span class="kbd">SPACE</span> / <span class="kbd">F</span> / FIRE button / tap field to shoot where you're facing • minimap (bottom-right) keeps your commander's eye.<br>
+<span class="kbd">Q</span> Fireball &nbsp;<span class="kbd">E</span> Shock &nbsp;<span class="kbd">R</span> Crows — in either view.</p>
+<div class="dpad" aria-label="Move Warden">
+<span></span><button data-dir="up">↑</button><span></span>
+<button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button>
+</div>
+</main>
+
+<aside class="side">
+<div class="card">
+<h3>🤠 The Marshal — Dad</h3>
+<div class="marshal"><div class="avatar">🤠</div><div><div class="quote" id="quote">“Green means ours, son. Red means trouble. Plant early, shoot straight — and keep that dog fed.”</div><div style="font-size:12px;color:#9a8a68;margin-top:6px">Runs the chile farm • Rates every sauce • Quotes westerns badly</div></div></div>
+</div>
+<div class="card">
+<h3>🏗️ Build Towers — Command View</h3>
+<div class="shop" id="shop"></div>
+<div id="selectedInfo" style="margin-top:10px;font-size:13px;line-height:1.5;color:#d8c9a3">No tower selected. The Farm is how you win the long game — it makes Scoville every night.</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="upgradeBtn" style="flex:1" disabled>⬆ Upgrade</button><button class="btn dark" id="sellBtn" style="flex:1" disabled> Sell</button></div>
+<p style="font-size:12px;color:#9a8a68;margin-top:8px">Building only happens in COMMAND view — AUTO lifts you there between nights. In WARDEN view your tap is your trigger.</p>
+</div>
+<div class="card">
+<h3>⚡ Warden Vigors — Bioshock Hands</h3>
+<div class="powers">
+<button class="power" id="pFire">🔥 FIREBALL<small>Q • AoE burn</small></button>
+<button class="power" id="pShock">⚡ SHOCK<small>E • Chain stun</small></button>
+<button class="power" id="pCrow">🐦 CROWS<small>R • Swarm DoT</small></button>
+</div>
+<div style="font-size:12px;color:#b8a888;margin-top:8px" id="cooldowns">All vigors ready. Your Warden auto-fires at the nearest enemy in range — in Warden view, manual FIRE hits what you're facing.</div>
+</div>
+<div class="card">
+<h3>🎯 Tonight's Threat</h3>
+<div id="threat" style="font-size:13px;line-height:1.6;color:#e2d5b0">Night 1: Rust Orc Rushers. Slow, dumb, and angry. A Ballista + Chili Oil at the first bend will teach them manners.</div>
+<div class="legend" style="margin-top:8px"><span>🟠 Rust Orcs — Brutes</span><span>🟣 Drowned — Fast / Sabotage</span><span>⚙️ Iron Choir — Armored / EMP</span></div>
+</div>
+<div class="card"><h3>📜 War Log</h3><div class="log" id="log"></div></div>
+</aside>
+</div>
+
+<section class="story">
+<div><h4>🌶️ The Scoville Economy</h4><p>Green chiles power defense. Red chiles power offense. Farms make Scoville, Chili Oil slows, Hot Sauce Mortars leave burning puddles, and Ghost Pepper tech melts bosses — unless they're heat-resistant. Mix your peppers.</p></div>
+<div><h4>🐕 Biscuit, Golden Retriever</h4><p>Biscuit retrieves scrap dropped in the kill zone, digs up bonus loot, and barks when Drowned sneak in. Every 8 fetches he levels up — faster, and his Morale Bark gives all towers +15% damage for 10 seconds. In Warden view, watch him work at eye level.</p></div>
+<div><h4>🤠 High Noon &amp; The Bunker</h4><p>Every 10th night is a Showdown: El Diablo Verde, The Ghost Pepper Kid, and the Iron Choir Conductor. Towers are halved — your Warden is doubled. AUTO keeps you in Warden view for the whole duel, where it belongs.</p></div>
+</section>
+
+<section style="max-width:1240px;margin:0 auto;padding:0 14px 36px">
+<div style="background:#fff7e0;color:#1c1917;border-radius:18px;padding:22px;border:3px solid #b45309">
+<h2 style="font-family:Rye,serif;margin:0 0 8px;color:#7c2d12">How This Game Was Built — And How Muse Builds The Next One</h2>
+<p style="line-height:1.6;color:#44403c">Research deliverable from this build, saved for future games. The full playbook lives in Muse's memory as <b>building-games-with-muse</b> + <b>~/workspace/game-dev-playbook/AAA_INDIE_GAME_BUILD_PLAYBOOK.md</b>.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px">
+<div><h4 style="margin:0 0 6px">1. How Muse Remembers</h4><p style="line-height:1.55;font-size:14px;color:#44403c">It sticks when written to <b>MEMORY.md</b>, a reusable <b>Skill</b>, and the <b>artifact itself</b>. This game's design + playbook were recorded 2026-12-05, so future builds inherit the stack, gates, and dad-inspired world rules.</p></div>
+<div><h4 style="margin:0 0 6px">2. AAA / Indie Pipeline</h4><p style="line-height:1.55;font-size:14px;color:#44403c"><b>Concept → Style Bible → Vertical Slice → Systems → Content → Polish → Verify.</b> Build ONE wave perfectly before scaling to a campaign, then playtest with real input — not just screenshots.</p></div>
+<div><h4 style="margin:0 0 6px">3. Stack — What Muse Uses</h4><p style="line-height:1.55;font-size:14px;color:#44403c"><b>Phaser</b> for pure 2D, <b>Three.js</b> for 3D / hybrid bird's-eye ↔ third-person — <b>which is what this build now runs</b> — and Canvas + vanilla JS for fast 2D slices. Saves, leaderboards, or multiplayer need a server-backed build.</p></div>
+<div><h4 style="margin:0 0 6px">4. Outsourcing To Other AIs</h4><p style="line-height:1.55;font-size:14px;color:#44403c">Muse stays director / integrator. Other AIs get <b>bounded, spec'd chunks</b> with exact inputs, outputs, and tests. Muse reviews, integrates, and <b>verifies the rendered result with real clicks/keys</b> before calling it done.</p></div>
+</div>
+<p style="font-size:13px;color:#78716c;line-height:1.5;margin-top:14px">Scope note for this build: 50 nights, 5 biomes (New Mexico → California → White Sands Bunker → High Mesa → Final Valley), full hybrid camera — Three.js COMMAND bird's-eye for building + GTA-style over-the-shoulder WARDEN view for fighting, with AUTO switching between them. Same world, same Warden, same Biscuit in both views.</p>
+</div></section>
+
+<script>
+// ============ GAME DATA (unchanged campaign) ============
+var W=920,H=600;
+var PATH=[[-20,95],[690,95],[690,235],[150,235],[150,385],[760,385],[760,505],[920,505]];
+var PLOTS=[[90,150],[240,55],[380,150],[540,55],[620,170],[90,300],[280,300],[440,170],[560,300],[90,470],[260,170],[340,440],[480,300],[620,440],[260,520],[480,470],[700,300],[820,170],[820,440],[380,520]];
+var TOWERS={
+ ballista:{name:'🏹 Ballista',cost:40,scov:0,range:135,dmg:22,rate:0.7,color:0xa16207,desc:'Scrap Tier • Reliable single-shot. The workhorse.'},
+ chili:{name:'🌶️ Chili Oil',cost:35,scov:20,range:120,dmg:7,rate:0.5,color:0x16a34a,desc:'Green Chile • Slows 45% + burn. Choke-point king.'},
+ mortar:{name:'🔥 Sauce Mortar',cost:80,scov:35,range:170,dmg:38,rate:1.6,color:0xdc2626,desc:'Red Chile • Splash burn puddles. Groups melt.'},
+ tesla:{name:'⚡ Tesla Coil',cost:110,scov:30,range:145,dmg:18,rate:0.9,color:0xeab308,desc:'Steam Tier • Chains to 3 enemies. Anti-Drowned.'},
+ farm:{name:'🌱 Chile Farm',cost:60,scov:0,range:0,dmg:0,rate:0,color:0x22c55e,desc:'Makes +35 Scoville +15 Scrap every night survived.'},
+ gravity:{name:'🌀 Gravity Well',cost:120,scov:60,range:130,dmg:5,rate:0.4,color:0x0ea5e9,desc:'Aether Tier • Pulls + slows everything in range.'},
+ rail:{name:'💥 V-2 Railgun',cost:220,scov:80,range:240,dmg:160,rate:2.8,color:0x9a3412,desc:'Bunker Tech • Huge, slow, devastating. Boss killer.'},
+ spray:{name:'👁️ Pepper Spray',cost:55,scov:25,range:115,dmg:10,rate:0.8,color:0xf97316,desc:'Blinds enemies — they stall off the Core path.'}
+};
+var ENEMY={
+ rusher:{hp:55,speed:38,reward:9,dmg:1,color:0xc2410c,r:14,label:'Orc'},
+ brute:{hp:220,speed:22,reward:18,dmg:2,color:0x7c2d12,r:20,label:'Brute'},
+ runner:{hp:40,speed:68,reward:11,dmg:1,color:0x7e22ce,r:12,label:'Drowned'},
+ saboteur:{hp:90,speed:45,reward:16,dmg:1,color:0x581c87,r:14,label:'Saboteur'},
+ drone:{hp:70,speed:55,reward:15,dmg:1,color:0x78716c,r:13,label:'Choir'},
+ tank:{hp:420,speed:18,reward:28,dmg:3,color:0x292524,r:22,label:'Tank'},
+ boss:{hp:1800,speed:20,reward:150,dmg:5,color:0x991b1b,r:30,label:'BOSS'}
+};
+var QUOTES=["That one'll hurt tomorrow.","A wall ain't a plan. A plan's a wall in the right place.","Your grandpa shot straighter. But you build better.","Pet the dog. Then get back to work.","Green chile on everything. Even the war.","High noon ain't about the sun. It's about not blinking."];
+var THREATS={1:"Night 1: Rust Orc Rushers.",5:"Drowned are coming — fast, purple, and they sabotage towers. Tesla helps.",10:"🤠 SHOWDOWN — EL DIABLO VERDE. Towers halved, Warden doubled. Duel him in WARDEN view.",15:"Iron Choir armor is thick. Railguns and Mortars crack it.",20:"🤠 SHOWDOWN — THE GHOST PEPPER KID in the California fog.",30:"🤠 FINAL SHOWDOWN — THE IRON CONDUCTOR in the White Sands Bunker. End it."};
+var logEl=document.getElementById('log');
+function addLog(t){logEl.innerHTML+='<div>• '+t+'</div>';logEl.scrollTop=9999}
+var S;
+function reset(){
+ S={hp:20,scrap:180,scov:60,wave:0,playing:false,paused:false,speed:1,kills:0,selectedType:'ballista',selectedTower:null,towers:[],enemies:[],projs:[],parts:[],pickups:[],floats:[],warden:{x:460,y:320,cd:0,fireCd:0,angle:-Math.PI/2},dog:{x:430,y:340,lv:1,fetches:0,buffUntil:0},cds:{fire:0,shock:0,crow:0},time:0,spawnQ:[],spawnT:0,gameOver:false,won:false,viewMode:'auto',view:'command'};
+ clearDynamicMeshes();
+ logEl.innerHTML='';addLog('Marshal: Welcome to Green Valley. Build in COMMAND, fight in WARDEN. AUTO does both.');
+ updateHUD();renderShop();updateSelPanel();updateViewUI(true);
+}
+function gx(x){return (x-460)/10} function gz(y){return (y-300)/10} function ix(v){return v*10+460} function iy(v){return v*10+300}
+function pathPos(d){var rem=d;for(var i=0;i<PATH.length-1;i++){var ax=PATH[i][0],ay=PATH[i][1],bx=PATH[i+1][0],by=PATH[i+1][1];var len=Math.hypot(bx-ax,by-ay);if(rem<=len){var t=len?rem/len:0;return{x:ax+(bx-ax)*t,y:ay+(by-ay)*t}}rem-=len}return{x:920,y:505,atCore:true}}
+function totalPath(){var t=0;for(var i=0;i<PATH.length-1;i++)t+=Math.hypot(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1]);return t}
+function waveComp(w){var q=[];var n=6+w*2;function push(t,c){for(var i=0;i<c;i++)q.push(t)}push('rusher',n);if(w>=2)push('runner',Math.floor(w*1.2));if(w>=3)push('brute',Math.floor(w/2));if(w>=5)push('saboteur',Math.floor(w/2));if(w>=8)push('drone',w-4);if(w>=12)push('tank',Math.floor((w-8)/2));if(w%10===0)push('boss',1);var boss=q.filter(function(x){return x==='boss'});q=q.filter(function(x){return x!=='boss'}).sort(function(){return Math.random()-0.5}).concat(boss);return q}
+function startWave(){
+ if(S.playing||S.gameOver||S.wave>=50)return;
+ S.wave++;S.spawnQ=waveComp(S.wave);S.spawnT=0;S.playing=true;
+ if(S.wave>1){var farms=S.towers.filter(function(t){return t.type==='farm'}).length;if(farms){var sc=farms*35,sr=farms*15;S.scov+=sc;S.scrap+=sr;addLog('🌱 Farms harvested: +'+sc+' Scoville, +'+sr+' Scrap')}}
+ document.getElementById('quote').textContent='“'+QUOTES[Math.floor(Math.random()*QUOTES.length)]+'”';
+ document.getElementById('threat').textContent=THREATS[S.wave]||(S.wave<=10?'Act I — New Mexico desert.':S.wave<=20?'Act II — California redwoods & fog.':S.wave<=30?'Act III — White Sands Bunker. Old machines are awake.':S.wave<=40?'Act IV — High Mesa at night.':'Act V — Final Valley. Everything you learned, all at once.');
+ addLog('🌙 Night '+S.wave+' begins — '+S.spawnQ.length+' enemies inbound.');
+ updateHUD();
+}
+function spawn(type){var base=ENEMY[type];var scale=1+(S.wave-1)*0.28+(S.wave>20?(S.wave-20)*0.12:0);var hp=Math.round(base.hp*scale*(type==='boss'?1+(S.wave/10-1)*0.9:1));S.enemies.push({type:type,hp:hp,max:hp,speed:base.speed,reward:base.reward,dmg:base.dmg,color:base.color,r:base.r,label:base.label,dist:0,x:-20,y:95,slowUntil:0,burnUntil:0,burnDps:0,blindUntil:0,uid:Math.random()+''+Date.now()+Math.random()})}
+function updateHUD(){
+ document.getElementById('hp').textContent=S.hp;
+ document.getElementById('scrap').textContent=Math.floor(S.scrap);
+ document.getElementById('scov').textContent=Math.floor(S.scov);
+ document.getElementById('wave').textContent=S.wave+' / 50';
+ document.getElementById('act').textContent=S.wave<=10?'ACT I — NEW MEXICO':S.wave<=20?'ACT II — CALIFORNIA':S.wave<=30?'ACT III — WHITE SANDS BUNKER':S.wave<=40?'ACT IV — HIGH MESA':'ACT V — FINAL VALLEY';
+ document.getElementById('dogLv').textContent=S.dog.lv;
+ var sb=document.getElementById('startBtn');sb.disabled=S.playing||S.gameOver;sb.textContent=S.won?'🏆 CAMPAIGN WON':S.gameOver?'💀 CORE FELL':S.playing?'⚔️ NIGHT '+S.wave+' IN PROGRESS…':'▶ START NIGHT '+(S.wave+1);
+ var cdTxt=Object.keys(S.cds).map(function(k){return S.cds[k]>0?k+': '+S.cds[k].toFixed(0)+'s':k+': ready'}).join(' • ');
+ document.getElementById('cooldowns').textContent='Vigors — '+cdTxt+' • Kills: '+S.kills+' • Biscuit fetches: '+S.dog.fetches+' • Camera: '+(S.viewMode==='auto'?'AUTO (now '+S.view.toUpperCase()+')':S.view.toUpperCase());
+}
+var shopEl=document.getElementById('shop');
+function renderShop(){shopEl.innerHTML=Object.keys(TOWERS).map(function(k){var v=TOWERS[k];return '<button class="towerBtn '+(S.selectedType===k?'sel':'')+'" data-t="'+k+'"><b>'+v.name+'</b><span class="cost">'+v.cost+' scrap'+(v.scov?' • '+v.scov+' 🌶️':'')+'</span><small>'+v.desc+'</small></button>'}).join('');var btns=shopEl.querySelectorAll('.towerBtn');for(var i=0;i<btns.length;i++){btns[i].onclick=(function(b){return function(){S.selectedType=b.getAttribute('data-t');S.selectedTower=null;renderShop();updateSelPanel();if(S.view!=='command')setViewMode('auto');}})(btns[i])}}
+function updateSelPanel(){
+ var el=document.getElementById('selectedInfo'),up=document.getElementById('upgradeBtn'),sell=document.getElementById('sellBtn');
+ if(S.selectedTower){var t=S.selectedTower,def=TOWERS[t.type];el.innerHTML='<b style="color:#fff">'+def.name+' — Lv '+t.lv+'</b><br>Damage '+Math.round(def.dmg*Math.pow(1.45,t.lv-1))+' • Range '+def.range+' • Kills '+(t.kills||0)+'<br>'+def.desc;up.disabled=false;sell.disabled=false;up.textContent='⬆ Upgrade ('+Math.round(def.cost*0.8*t.lv)+' scrap)'}
+ else{var d2=TOWERS[S.selectedType];el.innerHTML='<b style="color:#fff">Placing: '+d2.name+'</b> — '+d2.cost+' scrap'+(d2.scov?' + '+d2.scov+' Scoville':'')+'<br>'+d2.desc;up.disabled=true;sell.disabled=true}
+}
+document.getElementById('upgradeBtn').onclick=function(){var t=S.selectedTower;if(!t)return;var def=TOWERS[t.type];var cost=Math.round(def.cost*0.8*t.lv);if(S.scrap<cost)return;S.scrap-=cost;t.lv++;rebuildTowerMesh(t);addLog(def.name+' upgraded to Lv '+t.lv);updateHUD();updateSelPanel()};
+document.getElementById('sellBtn').onclick=function(){var t=S.selectedTower;if(!t)return;var def=TOWERS[t.type];S.scrap+=Math.round(def.cost*0.6*t.lv);removeTowerMesh(t);S.towers=S.towers.filter(function(x){return x!==t});S.selectedTower=null;updateHUD();updateSelPanel()};
+document.getElementById('startBtn').onclick=startWave;
+document.getElementById('resetBtn').onclick=function(){reset()};
+var speedBtn=document.getElementById('speedBtn');speedBtn.onclick=function(){S.speed=S.speed===1?2:1;speedBtn.textContent='Speed: '+S.speed+'×'};
+document.getElementById('pauseBtn').onclick=function(e){S.paused=!S.paused;e.target.textContent=S.paused?'▶ Resume':'⏸ Pause'};
+document.getElementById('fireBtn').onclick=function(){wardenShoot()};
+
+// ============ VIEW MODES ============
+function effectiveView(){if(S.viewMode==='auto')return S.playing?'warden':'command';return S.viewMode}
+function setViewMode(m){S.viewMode=m;S.view=effectiveView();updateViewUI();addLog(m==='command'?'🗺️ COMMAND view — build & plan.':m==='warden'?'🤠 WARDEN view — over your shoulder. Fight!':'🔀 AUTO hybrid — command between nights, warden in the fight.')}
+function cycleView(){setViewMode(S.viewMode==='auto'?'command':S.viewMode==='command'?'warden':'auto')}
+function updateViewUI(force){
+ var v=effectiveView();var changed=force||v!==S.view;S.view=v;
+ document.getElementById('vCommand').className=S.viewMode==='command'?'on':'';
+ document.getElementById('vWarden').className=S.viewMode==='warden'?'on':'';
+ document.getElementById('vAuto').className=S.viewMode==='auto'?'on':'';
+ document.getElementById('viewBadge').textContent=(S.viewMode==='auto'?'🔀 AUTO • ':'')+(v==='command'?'🗺️ COMMAND — BUILD':'🤠 WARDEN — FIGHT');
+ document.getElementById('crosshair').style.display=v==='warden'?'block':'none';
+ document.getElementById('minimap').style.display=v==='warden'?'block':'none';
+ document.getElementById('modeHint').textContent=v==='command'?'COMMAND: Click a gold ring to build. WASD moves the Warden. TAB switches camera.':'WARDEN: W forward • A/D turn • SPACE / tap to shoot. Minimap = your lanes. TAB switches camera.';
+ if(changed)updateHUD();
+}
+document.getElementById('vCommand').onclick=function(){setViewMode('command')};
+document.getElementById('vWarden').onclick=function(){setViewMode('warden')};
+document.getElementById('vAuto').onclick=function(){setViewMode('auto')};
+
+// ============ POWERS & SHOOTING ============
+var keys={};
+window.addEventListener('keydown',function(e){
+ var k=e.key.toLowerCase();
+ if(k==='tab'||k==='v'){e.preventDefault();cycleView();return}
+ if(k==='1')setViewMode('command'); if(k==='2')setViewMode('warden'); if(k==='3')setViewMode('auto');
+ if(k===' '||k==='f'){e.preventDefault();wardenShoot()}
+ keys[k]=true;
+ if(k==='q')usePower('fire'); if(k==='e')usePower('shock'); if(k==='r')usePower('crow');
+});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+document.querySelectorAll('.dpad button').forEach(function(b){var d=b.getAttribute('data-dir');var map={up:'w',down:'s',left:'a',right:'d'};function on(e){e.preventDefault();keys[map[d]]=true}function off(){keys[map[d]]=false}b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+function usePower(kind){
+ if(S.cds[kind]>0||!S.enemies.length)return;var w=S.warden;
+ if(kind==='fire'){S.cds.fire=10;var target=null;S.enemies.forEach(function(en){if(!target||en.dist>target.dist)target=en});if(target){S.enemies.forEach(function(en){if(Math.hypot(en.x-target.x,en.y-target.y)<90){en.hp-=90;en.burnUntil=S.time+3;en.burnDps=18;if(en.hp<=0)damageEnemy(en,0,null)}});S.parts.push({x:target.x,y:target.y,r:90,t:0.4,c:0xf97316})}}
+ if(kind==='shock'){S.cds.shock=8;S.enemies.slice().sort(function(a,b){return b.dist-a.dist}).slice(0,6).forEach(function(en){damageEnemy(en,45,null);en.slowUntil=S.time+2.5});S.parts.push({x:w.x,y:w.y,r:150,t:0.3,c:0xfacc15})}
+ if(kind==='crow'){S.cds.crow=12;S.enemies.forEach(function(en){en.burnUntil=S.time+5;en.burnDps=Math.max(en.burnDps,14)});addLog('🐦 Murder of Crows released!')}
+}
+document.getElementById('pFire').onclick=function(){usePower('fire')};
+document.getElementById('pShock').onclick=function(){usePower('shock')};
+document.getElementById('pCrow').onclick=function(){usePower('crow')};
+function wardenShoot(){
+ var w=S.warden;if(w.fireCd>0||S.gameOver)return;w.fireCd=0.22;
+ var fx=Math.sin(w.angle),fy=Math.cos(w.angle);
+ var best=null,bestScore=1e9;
+ S.enemies.forEach(function(en){if(en.dead)return;var dx=en.x-w.x,dy=en.y-w.y;var d=Math.hypot(dx,dy);if(d>340)return;var dot=(dx*fx+dy*fy)/(d||1);if(S.view==='warden'&&dot<0.55)return;var score=d*(1.6-dot);if(score<bestScore){bestScore=score;best=en}});
+ var showdown=S.wave%10===0&&S.playing;
+ if(best){S.projs.push({x:w.x,y:w.y,tx:best,dmg:showdown?40:22,speed:640,color:0xfff7cc,r:3,src:null});S.parts.push({x:w.x+fx*20,y:w.y+fy*20,r:16,t:0.12,c:0xfde68a})}
+ else{S.parts.push({x:w.x+fx*30,y:w.y+fy*30,r:12,t:0.12,c:0xfde68a})}
+}
+function damageEnemy(en,dmg,srcTower){
+ var showdown=S.wave%10===0&&S.wave>0;if(srcTower&&showdown)dmg*=0.5;en.hp-=dmg;
+ if(en.hp<=0&&!en.dead){en.dead=true;S.kills++;if(srcTower)srcTower.kills=(srcTower.kills||0)+1;S.scrap+=en.reward;if(Math.random()<0.45)S.pickups.push({x:en.x,y:en.y,val:8+Math.floor(Math.random()*10),t:20,uid:Math.random()+''});S.floats.push({x:en.x,y:en.y-18,txt:'+'+en.reward+' scrap',c:'#fde68a',t:1});if(en.type==='boss'){addLog('🏆 BOSS DOWN! Bounty +'+en.reward+' scrap. The Marshal tips his hat.');S.scov+=50}}
+}
+
+// ============ GAME TICK (same rules, hybrid movement) ============
+function tick(dt){
+ S.time+=dt;for(var k in S.cds)S.cds[k]=Math.max(0,S.cds[k]-dt);
+ if(S.playing&&S.spawnQ.length){S.spawnT-=dt;if(S.spawnT<=0){spawn(S.spawnQ.shift());S.spawnT=S.wave%10===0?0.9:0.65}}
+ if(S.playing&&!S.spawnQ.length&&S.enemies.length===0){S.playing=false;S.scrap+=25+S.wave*2;S.scov+=10;addLog('✅ Night '+S.wave+' survived! +'+(25+S.wave*2)+' scrap salvage.');if(S.wave>=50){S.won=true;S.gameOver=true;addLog('🏆 YOU BEAT GREEN VALLEY! 50 nights. Biscuit gets a steak.')}updateHUD()}
+ var w=S.warden;w.cd-=dt;w.fireCd-=dt;
+ var view=effectiveView();
+ if(view==='warden'){
+   if(keys['a']||keys['arrowleft'])w.angle-=2.5*dt;
+   if(keys['d']||keys['arrowright'])w.angle+=2.5*dt;
+   var fwd=0;if(keys['w']||keys['arrowup'])fwd+=1;if(keys['s']||keys['arrowdown'])fwd-=1;
+   if(fwd){w.x+=Math.sin(w.angle)*fwd*175*dt;w.y+=Math.cos(w.angle)*fwd*175*dt;w.tx=null}
+   else if(w.tx){var dx2=w.tx-w.x,dy2=w.ty-w.y,d2=Math.hypot(dx2,dy2);if(d2>4){w.angle=Math.atan2(dx2,dy2);w.x+=dx2/d2*175*dt;w.y+=dy2/d2*175*dt}else w.tx=null}
+ }else{
+   var mvx=0,mvy=0;
+   if(keys['w']||keys['arrowup'])mvy-=1;if(keys['s']||keys['arrowdown'])mvy+=1;if(keys['a']||keys['arrowleft'])mvx-=1;if(keys['d']||keys['arrowright'])mvx+=1;
+   if(mvx||mvy){var l=Math.hypot(mvx,mvy);w.x+=mvx/l*175*dt;w.y+=mvy/l*175*dt;w.angle=Math.atan2(mvx,mvy);w.tx=null}
+   else if(w.tx){var dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d>4){w.x+=dx/d*175*dt;w.y+=dy/d*175*dt;w.angle=Math.atan2(dx,dy)}else w.tx=null}
+ }
+ w.x=Math.max(18,Math.min(W-18,w.x));w.y=Math.max(18,Math.min(H-18,w.y));
+ var showdown=S.wave%10===0&&S.playing;
+ var nearest=null,nd=1e9;S.enemies.forEach(function(e){if(e.dead)return;var d=Math.hypot(e.x-w.x,e.y-w.y);if(d<nd){nd=d;nearest=e}});
+ if(nearest&&nd<175&&w.cd<=0){w.cd=0.35;S.projs.push({x:w.x,y:w.y,tx:nearest,dmg:showdown?36:18,speed:520,color:0xfff7cc,r:3,src:null})}
+ S.pickups=S.pickups.filter(function(p){p.t-=dt;if(Math.hypot(p.x-w.x,p.y-w.y)<26){S.scrap+=p.val;S.floats.push({x:w.x,y:w.y-20,txt:'+'+p.val+' fetched',c:'#86efac',t:1});return false}return p.t>0});
+ var dog=S.dog;var targetPickup=null,best=1e9;S.pickups.forEach(function(p){var d=Math.hypot(p.x-dog.x,p.y-dog.y);if(d<best){best=d;targetPickup=p}});
+ var tx,ty,spd=150+dog.lv*12;
+ if(targetPickup){tx=targetPickup.x;ty=targetPickup.y;if(Math.hypot(tx-dog.x,ty-dog.y)<18){S.pickups=S.pickups.filter(function(p){return p!==targetPickup});dog.fetches++;var bonus=Math.round(targetPickup.val*1.5);S.scrap+=bonus;S.floats.push({x:dog.x,y:dog.y-18,txt:'🐕 +'+bonus,c:'#fde68a',t:1.1});if(dog.fetches%8===0){dog.lv++;dog.buffUntil=S.time+10;addLog('🐕 Biscuit leveled to '+dog.lv+'! Morale Bark — towers +15% for 10s')}}}
+ else{tx=w.x-24;ty=w.y+18}
+ var ddx=tx-dog.x,ddy=ty-dog.y,dd=Math.hypot(ddx,ddy);if(dd>6){dog.x+=ddx/dd*spd*dt;dog.y+=ddy/dd*spd*dt}
+ S.towers.forEach(function(t){
+   if(t.type==='farm')return;t.cd-=dt;if(S.time<(t.disabledUntil||0))return;
+   var def=TOWERS[t.type];var buff=S.time<dog.buffUntil?1.15:1;
+   var inRange=S.enemies.filter(function(e){return !e.dead&&Math.hypot(e.x-t.x,e.y-t.y)<=def.range}).sort(function(a,b){return b.dist-a.dist});
+   if(inRange.length&&t.cd<=0){t.cd=def.rate;var tgt=inRange[0];var dmg=def.dmg*Math.pow(1.45,t.lv-1)*buff;
+     if(t.type==='tesla'){inRange.slice(0,3).forEach(function(e){damageEnemy(e,dmg,t)});S.parts.push({x:tgt.x,y:tgt.y,r:30,t:0.2,c:0xfacc15})}
+     else if(t.type==='mortar'){S.projs.push({x:t.x,y:t.y,tx:tgt,dmg:dmg,speed:320,color:0xef4444,r:6,aoe:55,src:t})}
+     else S.projs.push({x:t.x,y:t.y,tx:tgt,dmg:dmg,speed:460,color:def.color,r:t.type==='rail'?7:4,src:t});
+     if(t.type==='gravity'||t.type==='chili')inRange.forEach(function(e){e.slowUntil=S.time+0.6})}
+ });
+ S.projs.forEach(function(p){if(!p.tx||p.tx.dead){p.dead=true;return}var dx=p.tx.x-p.x,dy=p.tx.y-p.y,d=Math.hypot(dx,dy);if(d<12){if(p.aoe){var px=p.tx.x,py=p.tx.y;S.enemies.forEach(function(e){if(Math.hypot(e.x-px,e.y-py)<p.aoe){damageEnemy(e,p.dmg,p.src);e.burnUntil=S.time+2;e.burnDps=12}});S.parts.push({x:px,y:py,r:p.aoe,t:0.3,c:0xef4444})}else damageEnemy(p.tx,p.dmg,p.src);p.dead=true}else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt}});
+ S.projs=S.projs.filter(function(p){return !p.dead});
+ var total=totalPath();
+ S.enemies.forEach(function(e){
+   if(e.dead)return;
+   if(e.burnUntil>S.time)e.hp-= (e.burnDps||10)*dt;
+   if(e.hp<=0){damageEnemy(e,0,null);return}
+   var slow=(e.slowUntil>S.time)?0.55:1;if(e.blindUntil>S.time)slow*=0.6;
+   if(e.type==='saboteur'&&Math.random()<dt*0.15){var near=S.towers.slice().sort(function(a,b){return Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)})[0];if(near&&Math.hypot(near.x-e.x,near.y-e.y)<70){near.disabledUntil=S.time+3;addLog('🟣 Saboteur disabled a tower for 3s!')}}
+   if(e.type==='drone'&&Math.random()<dt*0.08&&S.towers.length){var rn=S.towers[Math.floor(Math.random()*S.towers.length)];if(rn)rn.disabledUntil=S.time+2}
+   e.dist+=e.speed*slow*dt;var pos=pathPos(e.dist);e.x=pos.x;e.y=pos.y;
+   if(pos.atCore||e.dist>=total){e.dead=true;S.hp-=e.dmg;S.floats.push({x:840,y:480,txt:'-'+e.dmg+' CORE',c:'#fca5a5',t:1.4});addLog('💔 '+e.label+' hit the Core! -'+e.dmg);if(S.hp<=0){S.hp=0;S.gameOver=true;S.playing=false;addLog('💀 The Core fell. Green Valley is lost — Restart to try again.')}}
+ });
+ S.enemies=S.enemies.filter(function(e){return !e.dead});
+ S.parts.forEach(function(p){p.t-=dt});S.parts=S.parts.filter(function(p){return p.t>0});
+ S.floats.forEach(function(f){f.t-=dt;f.y-=28*dt});S.floats=S.floats.filter(function(f){return f.t>0});
+ updateViewUI();updateHUD();
+}
+
+// ============ THREE.JS HYBRID WORLD ============
+var scene,camera,renderer,raycaster,groundMesh,coreMesh,coreGlow,wardenGroup,dogGroup,actGroup;
+var towerMeshes={},enemyMeshes={},projMeshes=[],pickupMeshes={},partMeshes=[];
+var camPos=null,camLook=null,threeOK=false,lastAct=-1;
+var MAT=function(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.85:r,metalness:m||0})};
+function clearDynamicMeshes(){if(!scene)return;Object.keys(towerMeshes).forEach(function(k){scene.remove(towerMeshes[k])});towerMeshes={};Object.keys(enemyMeshes).forEach(function(k){scene.remove(enemyMeshes[k])});enemyMeshes={};projMeshes.forEach(function(m){scene.remove(m)});projMeshes=[];Object.keys(pickupMeshes).forEach(function(k){scene.remove(pickupMeshes[k])});pickupMeshes={}}
+function removeTowerMesh(t){if(towerMeshes[t.plot]){scene.remove(towerMeshes[t.plot]);delete towerMeshes[t.plot]}}
+function rebuildTowerMesh(t){removeTowerMesh(t);towerMeshes[t.plot]=makeTowerMesh(t);scene.add(towerMeshes[t.plot])}
+function makeTowerMesh(t){
+ var def=TOWERS[t.type];var g=new THREE.Group();g.position.set(gx(t.x),0,gz(t.y));
+ var base=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.1,1.2,10),MAT(0x57534e));base.position.y=0.6;g.add(base);
+ var top;
+ if(t.type==='farm'){top=new THREE.Mesh(new THREE.BoxGeometry(3,0.5,3),MAT(0x365314));top.position.y=1.4;g.add(top);for(var i=0;i<4;i++){var pl=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.4,6),MAT(0x22c55e));pl.position.set(-1+i*0.65,2.1,(i%2?0.7:-0.7));g.add(pl)}}
+ else if(t.type==='tesla'){var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,3.2,8),MAT(0x44403c));pole.position.y=2.6;g.add(pole);top=new THREE.Mesh(new THREE.SphereGeometry(0.95,14,12),new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:0.7,roughness:0.3}));top.position.y=4.5;g.add(top)}
+ else if(t.type==='gravity'){top=new THREE.Mesh(new THREE.TorusGeometry(1.2,0.32,10,20),new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:0.5}));top.position.y=3;top.rotation.x=Math.PI/2;g.add(top)}
+ else if(t.type==='rail'){top=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,4.6),MAT(0x78716c,0.5,0.5));top.position.y=2.6;top.rotation.x=-0.25;g.add(top)}
+ else if(t.type==='mortar'){top=new THREE.Mesh(new THREE.CylinderGeometry(0.8,1,2.2,10),MAT(def.color));top.position.y=2.4;top.rotation.x=-0.6;g.add(top)}
+ else if(t.type==='chili'){top=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,10),MAT(def.color));top.position.y=2.6;g.add(top)}
+ else if(t.type==='spray'){top=new THREE.Mesh(new THREE.ConeGeometry(1.1,2,10),MAT(def.color));top.position.y=2.4;top.rotation.x=Math.PI;g.add(top)}
+ else{top=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.5,0.5),MAT(def.color));top.position.y=2.8;g.add(top);var t2=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,2.6),MAT(def.color));t2.position.y=2.8;g.add(t2)}
+ var s=1+(t.lv-1)*0.14;g.scale.set(s,s,s);
+ if(S&&S.selectedTower===t){var ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,0.12,8,28),new THREE.MeshBasicMaterial({color:0x4ade80}));ring.rotation.x=Math.PI/2;ring.position.y=0.15;g.add(ring)}
+ return g;
+}
+function makeEnemyMesh(e){
+ var g=new THREE.Group();var body=new THREE.Mesh(new THREE.SphereGeometry(e.r/11,16,12),MAT(e.color,0.7));body.position.y=e.r/11+0.4;body.scale.y=1.15;g.add(body);
+ var eyeM=new THREE.MeshBasicMaterial({color:0xffffff});
+ [-0.35,0.35].forEach(function(o){var eye=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,8),eyeM);eye.position.set(o,e.r/11+0.7,e.r/11*0.85);g.add(eye)});
+ if(e.type==='boss'||e.type==='brute'){for(var i=-1;i<=1;i++){var horn=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.9,6),MAT(0xe7e5e4));horn.position.set(i*0.7,e.r/11*2+0.5,0);g.add(horn)}}
+ var barBg=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.32,0.1),new THREE.MeshBasicMaterial({color:0x111111}));barBg.position.y=e.r/11*2+1.3;g.add(barBg);
+ var bar=new THREE.Mesh(new THREE.BoxGeometry(3.3,0.22,0.12),new THREE.MeshBasicMaterial({color:0x4ade80}));bar.position.y=e.r/11*2+1.3;bar.position.z=0.02;g.add(bar);g.userData.bar=bar;
+ return g;
+}
+function buildActScenery(act){
+ if(actGroup)scene.remove(actGroup);actGroup=new THREE.Group();
+ var groundCols=[0xc2a06b,0x7a8f5a,0x9a958a,0xb08968,0x5f6f52];
+ groundMesh.material.color.setHex(groundCols[act]);
+ scene.fog.color.setHex([0xe8c07a,0x9db38a,0xb8b2a6,0xd6a97c,0x8a9a7a][act]);
+ if(act===0){for(var i=0;i<7;i++){var mesa=new THREE.Mesh(new THREE.BoxGeometry(10+Math.random()*8,4+Math.random()*5,8),MAT(0xb45309,1));mesa.position.set(-55+i*17,1.5,-26-Math.random()*6);actGroup.add(mesa);var c=new THREE.Mesh(new THREE.ConeGeometry(0.5,3.4,6),MAT(0x365314));c.position.set(-40+i*13,1.7,22+Math.random()*5);actGroup.add(c)}}
+ if(act===1){for(var j=0;j<16;j++){var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.7,7,7),MAT(0x78350f));tr.position.set(-52+j*7,3.5,(j%2?-24:23));actGroup.add(tr);var cr=new THREE.Mesh(new THREE.ConeGeometry(2.6,5,8),MAT(0x166534));cr.position.set(-52+j*7,9,(j%2?-24:23));actGroup.add(cr)}}
+ if(act===2){for(var k=0;k<6;k++){var b=new THREE.Mesh(new THREE.BoxGeometry(9,4,6),MAT(0x57534e,0.6,0.3));b.position.set(-45+k*18,2,-25);actGroup.add(b)}}
+ if(act>=3){for(var m=0;m<9;m++){var r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.6),MAT(0x78716c,1));r.position.set(-50+m*12,0.8,(m%2?-25:24));actGroup.add(r)}}
+ scene.add(actGroup);
+}
+function initThree(){
+ if(typeof THREE==='undefined'){document.getElementById('modeHint').textContent='3D library failed to load — check connection and reload.';return}
+ threeOK=true;
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe8c07a,70,170);
+ camera=new THREE.PerspectiveCamera(58,920/600,0.1,400);camPos=new THREE.Vector3(0,62,30);camLook=new THREE.Vector3(0,0,0);camera.position.copy(camPos);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ renderer.shadowMap.enabled=false;renderer.outputEncoding=THREE.sRGBEncoding;
+ document.getElementById('gl').appendChild(renderer.domElement);
+ function resize(){var w=document.getElementById('gl').clientWidth,h=document.getElementById('gl').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ window.addEventListener('resize',resize);setTimeout(resize,50);resize();
+ scene.add(new THREE.HemisphereLight(0xfff2cc,0x3f2d12,0.95));
+ var sun=new THREE.DirectionalLight(0xffe6b0,1.15);sun.position.set(30,50,18);scene.add(sun);
+ var fill=new THREE.DirectionalLight(0x4ade80,0.22);fill.position.set(-20,20,-20);scene.add(fill);
+ groundMesh=new THREE.Mesh(new THREE.PlaneGeometry(110,68),MAT(0xc2a06b,1));groundMesh.rotation.x=-Math.PI/2;scene.add(groundMesh);
+ // path strips
+ var pathMat=MAT(0x8a6a3b,1);
+ for(var i=0;i<PATH.length-1;i++){var ax=gx(PATH[i][0]),az=gz(PATH[i][1]),bx=gx(PATH[i+1][0]),bz=gz(PATH[i+1][1]);var len=Math.hypot(bx-ax,bz-az);var seg=new THREE.Mesh(new THREE.PlaneGeometry(len+4.4,4.4),pathMat);seg.rotation.x=-Math.PI/2;seg.rotation.z=-Math.atan2(bz-az,bx-ax);seg.position.set((ax+bx)/2,0.03,(az+bz)/2);scene.add(seg)}
+ // plot rings
+ PLOTS.forEach(function(p){var ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.18,8,24),new THREE.MeshStandardMaterial({color:0xf59e0b,emissive:0xf59e0b,emissiveIntensity:0.35}));ring.rotation.x=Math.PI/2;ring.position.set(gx(p[0]),0.12,gz(p[1]));scene.add(ring)});
+ // core
+ coreMesh=new THREE.Group();var cb=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.2,2,10),MAT(0x14532d));cb.position.y=1;coreMesh.add(cb);
+ coreGlow=new THREE.Mesh(new THREE.SphereGeometry(1.9,18,14),new THREE.MeshStandardMaterial({color:0x4ade80,emissive:0x22c55e,emissiveIntensity:1.4}));coreGlow.position.y=3.4;coreMesh.add(coreGlow);
+ coreMesh.position.set(gx(880),0,gz(505));scene.add(coreMesh);
+ // warden
+ wardenGroup=new THREE.Group();
+ var body=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.95,2.1,10),MAT(0x1e3a1e));body.position.y=1.55;wardenGroup.add(body);
+ var head=new THREE.Mesh(new THREE.SphereGeometry(0.62,14,12),MAT(0xe8b98a,0.6));head.position.y=3;wardenGroup.add(head);
+ var brim=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,0.14,14),MAT(0x78350f));brim.position.y=3.35;wardenGroup.add(brim);
+ var crown=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.65,0.6,12),MAT(0x92400e));crown.position.y=3.65;wardenGroup.add(crown);
+ var rifle=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,2.4),MAT(0x292524,0.5,0.4));rifle.position.set(0.75,2.1,0.7);wardenGroup.add(rifle);
+ var scarf=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.16,8,14),new THREE.MeshStandardMaterial({color:0x4ade80,emissive:0x16a34a,emissiveIntensity:0.4}));scarf.position.y=2.55;scarf.rotation.x=Math.PI/2;wardenGroup.add(scarf);
+ scene.add(wardenGroup);
+ // biscuit
+ dogGroup=new THREE.Group();
+ var db=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,10),MAT(0xd9a441,0.7));db.position.y=0.85;db.scale.set(1.3,0.85,0.8);dogGroup.add(db);
+ var dh=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,10),MAT(0xeab308,0.7));dh.position.set(1,1.15,0);dogGroup.add(dh);
+ var tail=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.18,1,6),MAT(0xd9a441));tail.position.set(-1.1,1.2,0);tail.rotation.z=0.8;dogGroup.add(tail);
+ scene.add(dogGroup);
+ buildActScenery(0);lastAct=0;
+ // pointer: command = place/select, warden = shoot / drag-turn
+ raycaster=new THREE.Raycaster();var dragX=null,moved=false;
+ var el=renderer.domElement;
+ el.addEventListener('pointerdown',function(e){dragX=e.clientX;moved=false});
+ el.addEventListener('pointermove',function(e){if(dragX!==null&&S.view==='warden'){var dx=e.clientX-dragX;if(Math.abs(dx)>2){S.warden.angle+=dx*0.008;dragX=e.clientX;moved=true}}});
+ el.addEventListener('pointerup',function(e){
+   dragX=null;if(moved){moved=false;return}
+   if(S.view==='warden'){wardenShoot();return}
+   var r=el.getBoundingClientRect();var nx=((e.clientX-r.left)/r.width)*2-1,ny=-((e.clientY-r.top)/r.height)*2+1;
+   raycaster.setFromCamera({x:nx,y:ny},camera);
+   var hits=raycaster.intersectObject(groundMesh);if(!hits.length)return;
+   var wx=ix(hits[0].point.x),wy=iy(hits[0].point.z);
+   handleGroundClick(wx,wy);
+ });
+}
+function handleGroundClick(x,y){
+ var i,t;
+ for(i=0;i<S.towers.length;i++){t=S.towers[i];if(Math.hypot(t.x-x,t.y-y)<26){S.selectedTower=t;updateSelPanel();S.towers.forEach(rebuildTowerMesh);return}}
+ for(i=0;i<PLOTS.length;i++){var px=PLOTS[i][0],py=PLOTS[i][1];if(Math.hypot(px-x,py-y)<28){
+   if(S.towers.some(function(tt){return tt.plot===i}))return;
+   var def=TOWERS[S.selectedType];
+   if(S.scrap<def.cost||S.scov<def.scov){addLog('Not enough resources for '+def.name);S.floats.push({x:px,y:py-20,txt:'Not enough!',c:'#fca5a5',t:1.2});return}
+   S.scrap-=def.cost;S.scov-=def.scov;var tw={type:S.selectedType,x:px,y:py,plot:i,lv:1,cd:0,kills:0,disabledUntil:0};S.towers.push(tw);S.selectedTower=tw;towerMeshes[i]=makeTowerMesh(tw);scene.add(towerMeshes[i]);addLog('Built '+def.name+' (Lv1)');updateHUD();updateSelPanel();return}}
+ S.warden.tx=x;S.warden.ty=y;
+}
+function syncMeshes(){
+ if(!threeOK)return;
+ var act=S.wave<=10?0:S.wave<=20?1:S.wave<=30?2:S.wave<=40?3:4;
+ if(act!==lastAct){lastAct=act;buildActScenery(act)}
+ // towers: rebuild selection ring state cheaply only on demand; ensure all exist
+ S.towers.forEach(function(t){if(!towerMeshes[t.plot]){towerMeshes[t.plot]=makeTowerMesh(t);scene.add(towerMeshes[t.plot])}var m=towerMeshes[t.plot];m.rotation.y+= (t.type==='gravity'?0.02:0);if(t.type==='tesla')m.rotation.y+=0.01});
+ // enemies
+ var seen={};
+ S.enemies.forEach(function(e){seen[e.uid]=1;if(!enemyMeshes[e.uid]){enemyMeshes[e.uid]=makeEnemyMesh(e);scene.add(enemyMeshes[e.uid])}var m=enemyMeshes[e.uid];m.position.set(gx(e.x),Math.sin(S.time*6+e.dist)*0.08,gz(e.y));var hp1=pathPos(e.dist),hp2=pathPos(Math.min(totalPath(),e.dist+6));m.rotation.y=Math.atan2(hp2.x-hp1.x,hp2.y-hp1.y);var bar=m.userData.bar;if(bar){var f=Math.max(0,e.hp/e.max);bar.scale.x=f;bar.material.color.setHex(f>0.4?0x4ade80:0xef4444)}if(e.burnUntil>S.time)m.children[0].material.emissive=new THREE.Color(0xf97316);else m.children[0].material.emissive=new THREE.Color(0x000000)});
+ Object.keys(enemyMeshes).forEach(function(k){if(!seen[k]){scene.remove(enemyMeshes[k]);delete enemyMeshes[k]}});
+ // projectiles (simple pool of spheres)
+ while(projMeshes.length<S.projs.length){var pm=new THREE.Mesh(new THREE.SphereGeometry(0.32,8,8),new THREE.MeshBasicMaterial({color:0xffffff}));scene.add(pm);projMeshes.push(pm)}
+ projMeshes.forEach(function(m,i){if(i<S.projs.length){var p=S.projs[i];m.visible=true;m.position.set(gx(p.x),1.8,gz(p.y));m.material.color.setHex(p.color);var s=(p.r||3)/3;m.scale.set(s,s,s)}else m.visible=false});
+ // pickups
+ var seenP={};
+ S.pickups.forEach(function(p){seenP[p.uid]=1;if(!pickupMeshes[p.uid]){var mm=new THREE.Mesh(new THREE.OctahedronGeometry(0.7),new THREE.MeshStandardMaterial({color:0xf59e0b,emissive:0xf59e0b,emissiveIntensity:0.6}));pickupMeshes[p.uid]=mm;scene.add(mm)}var m2=pickupMeshes[p.uid];m2.position.set(gx(p.x),1+Math.sin(S.time*5+p.x)*0.25,gz(p.y));m2.rotation.y+=0.05});
+ Object.keys(pickupMeshes).forEach(function(k){if(!seenP[k]){scene.remove(pickupMeshes[k]);delete pickupMeshes[k]}});
+ // warden + dog + core
+ wardenGroup.position.set(gx(S.warden.x),0,gz(S.warden.y));wardenGroup.rotation.y=S.warden.angle;
+ dogGroup.position.set(gx(S.dog.x),0,gz(S.dog.y));dogGroup.position.y=Math.abs(Math.sin(S.time*7))*0.12;
+ coreGlow.scale.setScalar(1+Math.sin(S.time*3)*0.1);
+ // camera
+ var view=S.view;var tp,tl;
+ if(view==='command'){tp=new THREE.Vector3(0,60,30);tl=new THREE.Vector3(0,0,1)}
+ else{var w=S.warden;var fx=Math.sin(w.angle),fz=Math.cos(w.angle);var rx=fz,rz=-fx;var wp=new THREE.Vector3(gx(w.x),0,gz(w.y));
+   tp=wp.clone().add(new THREE.Vector3(-fx*7.5+rx*1.4,3.6,-fz*7.5+rz*1.4));
+   tl=wp.clone().add(new THREE.Vector3(fx*9,1.6,fz*9))}
+ var k=1-Math.exp(-4.5*renderDt);camPos.lerp(tp,k);camLook.lerp(tl,k);camera.position.copy(camPos);camera.lookAt(camLook);
+ renderer.render(scene,camera);
+}
+// minimap
+var mmCtx=document.getElementById('minimap').getContext('2d'),mmT=0;
+function drawMinimap(dt){
+ mmT-=dt;if(S.view!=='warden'||mmT>0)return;mmT=0.12;
+ var c=mmCtx;c.clearRect(0,0,336,220);c.fillStyle='rgba(20,14,6,1)';c.fillRect(0,0,336,220);
+ function mx(x){return x/920*336} function my(y){return y/600*220}
+ c.strokeStyle='#a8843f';c.lineWidth=10;c.beginPath();PATH.forEach(function(p,i){if(i)c.lineTo(mx(p[0]),my(p[1]));else c.moveTo(mx(p[0]),my(p[1]))});c.stroke();
+ S.towers.forEach(function(t){c.fillStyle='#4ade80';c.fillRect(mx(t.x)-3,my(t.y)-3,6,6)});
+ S.enemies.forEach(function(e){c.fillStyle='#ef4444';c.beginPath();c.arc(mx(e.x),my(e.y),4,0,7);c.fill()});
+ c.fillStyle='#4ade80';c.beginPath();c.arc(mx(880),my(505),8,0,7);c.fill();
+ c.fillStyle='#fff';c.save();c.translate(mx(S.warden.x),my(S.warden.y));c.rotate(Math.atan2(Math.cos(S.warden.angle),Math.sin(S.warden.angle)));c.beginPath();c.moveTo(8,0);c.lineTo(-5,-5);c.lineTo(-5,5);c.closePath();c.fill();c.restore();
+ c.fillStyle='#fbbf24';c.beginPath();c.arc(mx(S.dog.x),my(S.dog.y),3,0,7);c.fill();
+}
+// end screens drawn as badge flash via floats overlay: reuse modeHint for game over text
+var last=performance.now(),renderDt=0.016;
+function loop(now){
+ var dt=Math.min(0.05,(now-last)/1000);last=now;renderDt=dt;
+ if(!S.paused){for(var i=0;i<S.speed;i++)tick(dt/S.speed)}
+ syncMeshes();drawMinimap(dt);
+ if(S.gameOver)document.getElementById('modeHint').textContent=S.won?'🏆 GREEN VALLEY SAVED! 50 nights survived. Biscuit earned that steak.':'💀 THE CORE FELL — Restart the campaign and rebuild smarter.';
+ requestAnimationFrame(loop);
+}
+initThree();
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
