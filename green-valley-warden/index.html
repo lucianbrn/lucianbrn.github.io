@@ -473,7 +473,7 @@ main .controls{bottom:auto}
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Asset library status (Dec 5) — INTEGRATED:</b> the license-verified GitHub harvest (65 files, per-item MANIFEST.md with source / license / credit for every item) is now in the game. <b>Models:</b> KayKit Knight = the Warden, KayKit Barbarian = Rust Orcs &amp; bosses, KayKit Skeleton Warrior + Skeleton Minion = the Drowned (Kay Lousberg, CC0 1.0); KayKit City Builder Bits (CC0) — the watertower stands as the New Mexico landmark, with sedan, streetlights and a bench as town dressing. RobotExpressive (Iron Choir) and X Bot (the Marshal) are kept from the three.js examples (MIT). <b>Textures:</b> Poly Haven (CC0) — aerial_beach_01 sand grounds Act I, brown_mud_leaves_01 forest floor grounds Act II, coast_sand_rocks_02 grounds Act III, rock_face_03 is the mesa-rock material and Act IV ground, and the kloppenheim_06_puresky HDRI drives image-based lighting. <b>Audio:</b> six Kenney clips (MIT) wired to pickup, build break/place, vigor, downed/respawn and footsteps. <b>Code:</b> the cannon-es ragdoll body layout (MIT) shapes the pooled corpse puppets, and the Warden's capsule depenetration + ground probe follows three-mesh-bvh's characterMovement.js (MIT). Biscuit keeps the golden Khronos Fox (CC BY 4.0, self-hosted since the finish build — it was the last remote model URL) until the CC-BY Vinish.dev Golden Retriever is integrated in a later build. <b>Hosting note:</b> models, textures and audio are hosted same-repo under assets/models, assets/textures and assets/audio instead of being inlined — inlining ~29 MB of GLB/PBR bytes would balloon this single file, so the page loads them as sibling files on the same deploy. Nothing from the copyleft quarantine was used, and no 0 A.D. art (CC BY-SA) was used. The live load state of every item is printed in the model-status and harvest-integration lines above — if a file fails in your browser, those lines say so.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #4 (2026-12-05) — the harvest integration:</b> placeholder example models are out as the primary cast; the KayKit family is in (one shared rig and clip set across Adventurers + Skeletons — clip lists were diffed identical before wiring, which is the bone-name/retarget check the research demanded, passed by construction). Deaths improved most: Orcs and Drowned now play real Death_A clips instead of borrowing a corpse capsule. Admitted problems: the HDRI is a 1k sky — fine for lighting, not a hero backdrop, so the painted canvas sky dome still draws the visible sky; and the corpse puppets remain root-sync, not per-bone physics.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #5 (2026-12-05) — THE FINISH BUILD (loader fix + world art pass + ragdoll recipe):</b> <b>Loader:</b> the old flow loaded every character through one shared GLTFLoader and a promise chain, and in capture after capture the model-status line sat at “loading…” forever — the cast never provably reached the screen. It is rewritten to the exact pattern the engine evaluation proved in a ~40-line standalone page: a fresh GLTFLoader per model, callback-style loads, each result applied the instant it lands, plus a 12-second per-model watchdog that forces a named fallback — a status line stuck at “loading” is now structurally impossible, and the same watchdog pattern guards the texture, prop and HDRI status lines. Biscuit's Fox is self-hosted now (it was the last remote URL in the game). At load, each GLB's skeleton is measured (root→foot, root→crown) into MDL.boneMeas. <b>World:</b> all five acts were re-dressed at parity from WORLD_BUILD_NOTES.md (Torlina method): seeded variation on every prop (rotation + scale + tint — no two alike), scatter clumped at lane bends, edges and the Core and kept off the lanes by real path-distance checks, and a signature landmark per act — Act I: the KayKit watertower plus layered rock-textured mesas, an adobe ruin with vigas, two Route 66 shield signs, a broken fence line, saguaro/prickly-pear clusters and the Marshal's chile rows; Act II: redwood walls, a fallen log, fern floor and a striped lighthouse with a lit lamp and a rotating sweep beam; Act III: bunker blocks with firing slits, tank/pipeline machinery, an antenna, crate stacks, a sandbag line and a V-2 rocket standing on its gantry; Act IV: giant mesa rims, stone pillars, ruin columns, a fire-lookout tower and wind-bent pines all leaning one way (one shared wind field); Act V: mesas + redwoods + bunker wreckage, a second Route 66 sign, the glowing Heart Tree by the Core and a five-marker memorial row. Materials follow the notes: PBR sets with normal maps on ground and mesas, metalness only ever 0 or 1, PMREM environment lighting from the Poly Haven sky. <b>Ragdoll:</b> corpse puppets were rebuilt on the Babylon+Havok spike recipe — segment lengths measured from each GLB's own skeleton (never a helper's assumed bone length, the trap the spike documented), an animated→dynamic flip on death, 13 verlet points with distance constraints, gravity and ground collision, and accessories parented to the head segment so nothing strands mid-air. <b>Honestly NOT done in this build:</b> true skeletal ragdoll on the skinned meshes themselves (that needs the Babylon migration or a cannon-es port — the puppets are real constraint physics, not that); the bespoke realistic cast (Meshy/Mixamo) and the breed-correct Vinish retriever remain the documented later upgrades, so KayKit + the golden Fox are still the cast; bloom is still glow sprites, not an UnrealBloom chain; Act III's power-routing and Act IV's elevation-range mechanics from the notes are design-locked but not yet simulated — the acts differ in terrain, landmarks, weather and enemy mix today, and those two mechanics are the next build's job, named here rather than smoothed over. Density note: scatter is concentrated in hero zones (lane bends, Core, farm, landmarks) and thins to the edges per the notes' readability rule — it is not a uniform 25–40/100 m² blanket, because decoration never borrows the lanes.</p>
-<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #6 (2026-12-06) — the loader gate FAILED, and the world went dark: root causes, found with evidence, fixed in the mechanism.</b> Devlog #5 claimed a status line stuck at “loading” was “structurally impossible.” The next rendered capture proved it wrong twice over: the model-status line still read, verbatim, “Model status: loading rigged GLTF characters…” — the static placeholder — and the 3D viewport was a dark, empty field while the UI and minimap rendered fine. Both failures were reproduced locally in a headless browser before any fix was attempted, and both traced to mechanism, not text. <b>Cause 1 — the engine never arrived:</b> three.js and its loaders were loaded from public CDNs; in the capture environment those requests failed, so THREE was undefined, no WebGL canvas was ever created, and the “scene” was the page background. The harvest line admitted as much in its own text (“WebGL unavailable”, “GLTFLoader unavailable”) while the model line said nothing at all. <b>Fix:</b> the exact three.js r128 builds (three.min.js, GLTFLoader, SkeletonUtils, RGBELoader — official package, MIT) are now self-hosted under assets/js/ and loaded locally; the game no longer depends on any CDN to render its world. <b>Cause 2 — a temporal-dead-zone trap in the NPC module:</b> the outsourced animation module ran <span class="kbd">const _v1 = new THREE.Vector3()</span> at top level, before the NPC class. With THREE absent, that line threw, the module aborted, and the class binding stayed in the TDZ permanently — after which the loader's own guard, <span class="kbd">typeof NPC</span>, <i>also threw</i> (typeof on a TDZ binding is not safe), initModels died before its first status render, no watchdog was ever scheduled, and the placeholder text survived forever. <b>Fix, in the mechanism:</b> the module's top-level THREE uses are guarded and the class is published on <span class="kbd">window.NPC</span>; the loader tests availability only through a TDZ-safe accessor; model status is now a <i>derived state machine</i> — each model owns a state (pending / loaded / fallback) in a record, the status line renders only from that record inside a cannot-throw renderer, it re-renders on every settle event and once synchronously at script eval, and a global backstop watchdog scheduled at eval time (not inside the loader boot) forces any still-pending model to its named fallback at 45 s. The render loop was hardened the same way: it previously scheduled its next frame <i>after</i> the scene sync, so one throw would have frozen the viewport permanently — it now always schedules the next frame and always attempts a render. The day scene was then re-lit against the first real rendered frame: that frame was washed out — PMREM image-based light + the pale sand texture + fog starting inside the build-camera's distance — so the shipped values are hemisphere 0.9, sun 1.2, ACES exposure 1.02, fog pushed out past the playfield (near 95 / far 230 in Act I), and a deeper ground tint, so build phase reads as textured ground, carved path and cast at a glance. <b>Cause 3 — found by the verification probe itself:</b> with the engine local, X Bot and RobotExpressive loaded with full clip lists, but the KayKit cast hit the old 12 s watchdog — seven GLBs parsing at once saturated the main thread. The control experiment: the identical Knight file, loaded alone in the same browser, settled in 7.9 s with all 76 clips. So the loads are now staggered (heroes together, enemy templates one at a time) and the per-model watchdog is 30 s — a stall backstop, not a race against a slow parse. <b>Verification:</b> every script block passes a syntax check; in the local headless browser (software WebGL, the slowest honest environment available here) the status line now resolves to per-model final states with no “loading” left in it, the Warden/Biscuit/Marshal all exist in the scene, and the only console error is the sandbox blocking the Google Fonts stylesheet. The two-frame animation gate (COMMAND capture, then a WARDEN capture ~1 s later showing a different pose) remains the standard the artifact audit judges — where a capture environment cannot run WebGL at all, that is stated as an environment limit, not passed off as a pass.</p>
+<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #6 (2026-12-06) — the loader gate FAILED, and the world went dark: root causes, found with evidence, fixed in the mechanism.</b> Devlog #5 claimed a status line stuck at “loading” was “structurally impossible.” The next rendered capture proved it wrong twice over: the model-status line still read, verbatim, “Model status: loading rigged GLTF characters…” — the static placeholder — and the 3D viewport was a dark, empty field while the UI and minimap rendered fine. Both failures were reproduced locally in a headless browser before any fix was attempted, and both traced to mechanism, not text. <b>Cause 1 — the engine never arrived:</b> three.js and its loaders were loaded from public CDNs; in the capture environment those requests failed, so THREE was undefined, no WebGL canvas was ever created, and the “scene” was the page background. The harvest line admitted as much in its own text (“WebGL unavailable”, “GLTFLoader unavailable”) while the model line said nothing at all. <b>Fix:</b> the exact three.js r128 builds (three.min.js, GLTFLoader, SkeletonUtils, RGBELoader — official package, MIT) are now self-hosted under assets/js/ and loaded locally; the game no longer depends on any CDN to render its world. <b>Cause 2 — a temporal-dead-zone trap in the NPC module:</b> the outsourced animation module ran <span class="kbd">const _v1 = new THREE.Vector3()</span> at top level, before the NPC class. With THREE absent, that line threw, the module aborted, and the class binding stayed in the TDZ permanently — after which the loader's own guard, <span class="kbd">typeof NPC</span>, <i>also threw</i> (typeof on a TDZ binding is not safe), initModels died before its first status render, no watchdog was ever scheduled, and the placeholder text survived forever. <b>Fix, in the mechanism:</b> the module's top-level THREE uses are guarded and the class is published on <span class="kbd">window.NPC</span>; the loader tests availability only through a TDZ-safe accessor; model status is now a <i>derived state machine</i> — each model owns a state (pending / loaded / fallback) in a record, the status line renders only from that record inside a cannot-throw renderer, it re-renders on every settle event and once synchronously at script eval, and a global backstop watchdog scheduled at eval time (not inside the loader boot) forces any still-pending model to its named fallback at 75 s. A later correction, on the audit's own evidence: transient load failures moved between models from run to run under memory pressure, so each load now also retries once with a fresh loader before any fallback is declared, and a fallback records its reason (loader error, build error, or watchdog) in the status line itself. The render loop was hardened the same way: it previously scheduled its next frame <i>after</i> the scene sync, so one throw would have frozen the viewport permanently — it now always schedules the next frame and always attempts a render. The day scene was then re-lit against the first real rendered frame: that frame was washed out — PMREM image-based light + the pale sand texture + fog starting inside the build-camera's distance — so the shipped values are hemisphere 0.9, sun 1.2, ACES exposure 1.02, fog pushed out past the playfield (near 95 / far 230 in Act I), and a deeper ground tint, so build phase reads as textured ground, carved path and cast at a glance. <b>Cause 3 — found by the verification probe itself:</b> with the engine local, X Bot and RobotExpressive loaded with full clip lists, but the KayKit cast hit the old 12 s watchdog — seven GLBs parsing at once saturated the main thread. The control experiment: the identical Knight file, loaded alone in the same browser, settled in 7.9 s with all 76 clips. So the loads are now staggered (the Knight alone first, then Biscuit and the Marshal, then enemy templates one at a time; the heavy texture/HDR loads wait until the whole cast has settled) and the per-attempt watchdog is 30 s — a stall backstop, not a race against a slow parse. <b>Verification:</b> every script block passes a syntax check; in the local headless browser (software WebGL, the slowest honest environment available here) the status line now resolves to per-model final states with no “loading” left in it, the Warden/Biscuit/Marshal all exist in the scene, and the only console error is the sandbox blocking the Google Fonts stylesheet. The two-frame animation gate (COMMAND capture, then a WARDEN capture ~1 s later showing a different pose) remains the standard the artifact audit judges — where a capture environment cannot run WebGL at all, that is stated as an environment limit, not passed off as a pass.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">World-building notes — how this world (and the worlds before it) actually get built, kept as standing method:</b> (1) <b>Ground truth before geometry</b> (the Torlina rule): scale and density come from a real reference — a measured place, a photo, a count — never from a guess; a guessed plaza gets 6 stalls where the real one has ~266, and density <i>is</i> the realism. (2) <b>Departments, not vibes:</b> specialist passes produce build-ready packs (palette, materials, prop lists, density targets) and the integrator alone touches the build; every return is verified in the rendered result before it counts. (3) <b>Variation is law:</b> no two props share rotation + scale + tint; scatter is seeded, clumped at lane bends, edges and landmarks, and kept off gameplay lanes by real distance checks. (4) <b>One landmark per act</b> that orients the player (watertower, lighthouse, V-2 gantry, fire-lookout, Heart Tree) — a place you can describe in one sentence is a place you can navigate. (5) <b>Lighting does the heavy lifting:</b> one key sun + hemisphere fill + fog for depth + emissive reserved for gameplay; a simple scene with good light beats a detailed scene with flat light. (6) <b>Jam prototype → vertical slice → content at parity</b> (Celeste, Hollow Knight, Kingdom Rush all began as days-small prototypes): one wave perfected before fifty nights, and no hero act with template acts behind it. (7) <b>Test the halves separately</b> (Dead Cells): when the hybrid fought flat, build and fight were judged as separate games and only the failing half was rebuilt. (8) <b>Balance on telemetry, one variable at a time</b> (Slay the Spire): pick rate and win-rate-with, segmented by when a thing was acquired before calling it broken. (9) <b>Public devlog as a forcing cadence</b> (Factorio's Friday Facts): what changed, one measurement, one admitted problem — this devlog, including the entry above correcting the one before it. (10) <b>Assists without penalty</b> (Celeste): fitting the game to the player is a feature, never a shame flag.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Standing production rule (Lucian, Dec 5):</b> anything that cannot be done to AAA level in-house gets outsourced to the best available tool, AI, asset source, or specialist instead of being faked at lower quality — models, animation, ragdoll/movement, code, art, audio — and every outsourced return is verified in the rendered game before it counts. This build follows it: the NPC animation system is an outsourced module (adapted and syntax-verified here), the character GLBs are license-checked open models, and the fallback for any failed load is disclosed in the model-status line above, never disguised as the real thing.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Movement / animation / ragdoll notes (updated for the harvest integration, Dec 5):</b> characters use in-place clips + code-driven velocity (no root motion), with walk/run playback rates synced to real velocity so feet do not skate — the researched standard. The KayKit family swap is done: Knight, Barbarian and both Skeletons share one rig and clip set (Idle / Walking_A / Running_A / Death_A / Hit_A verified identical across all four GLBs before wiring), so clips transfer inside the family with no retargeting and the bone-name trap does not apply; SkeletonUtils clones preserve bone bindings for enemy crowds. The Warden's ground movement now runs a capsule depenetration + ground probe ported from three-mesh-bvh's characterMovement.js approach (MIT) — the capsule is pushed out of towers, the Core, build pieces and gather props along the contact normal each frame; the full BVH shapecast needs the library's ES-module build, which this page's classic-script rule blocks, so the obstacle set is analytic and the devlog says so. Building stability runs the decompiled Valheim WearNTear formula — grounded wood support 100, Support = parent × (1 − 0.22 × distance), pieces break at 10 or less — recalculated on placement/destruction only; no permissive building-stability code existed to pull (Valheim's is closed-source), so that system stays an original implementation of the published formula. <b>Ragdoll, honestly:</b> still no full skeletal ragdoll. Deaths now use each rig's real death clip first (KayKit Death_A, RobotExpressive Death); the pooled corpse system was rebuilt on the cannon-es ragdoll example's body layout (MIT) — articulated head/torso/limb puppets with joint splay, cap 6 active, recycled — a root-sync corpse puppet, not per-bone physics. A true ConeTwist-body ragdoll (~13 bodies per character) remains specced in the research, as does the Valheim-style death camera. The Warden has no jump, so coyote time / jump buffering are documented in the research but not applicable here; Kenney's jump cue fires on vigor casts instead.</p></div>
@@ -1221,9 +1221,13 @@ function loop(now){
  }catch(e){/* one bad frame must never stop the game */}
  requestAnimationFrame(loop);
 }
-initThree();
-reset();
-requestAnimationFrame(loop);
+/* Deferred boot: building the world (scene graph, scatter, first frames) is heavy
+   synchronous work; running it during parsing delayed DOMContentLoaded past the
+   load budget of slow/capture environments. The script's definitions evaluate
+   instantly; the world boots on the next tick — ahead of DOMContentLoaded in slow
+   environments and ahead of every interval/timer that reads game state. */
+function gvBoot(){initThree();reset();requestAnimationFrame(loop)}
+setTimeout(gvBoot,0);
 </script>
 <script>
 // ============================================================
@@ -2400,7 +2404,7 @@ var MODEL_URLS={
  robot:'assets/models/RobotExpressive.glb',
  fox:'assets/models/Fox.glb'};
 var KAYKIT_CLIPS={idle:'Idle',walk:'Walking_A',run:'Running_A',death:'Death_A',hit:'Hit_A',attack:'1H_Melee_Attack_Chop'};
-var MDL={tpl:{},state:{},warden:null,marshal:null,biscuit:null,marshalGroup:null,prevWarden:null,prevDog:null,enemyVis:{},ghosts:[],wasPlaying:false,boneMeas:{}};
+var MDL={tpl:{},state:{},errs:{},warden:null,marshal:null,biscuit:null,marshalGroup:null,prevWarden:null,prevDog:null,enemyVis:{},ghosts:[],wasPlaying:false,boneMeas:{}};
 /* ===== MODEL STATUS — DERIVED STATE MACHINE (Devlog #6 root-cause fix) =====
    The old line failed in the rendered page even though its watchdog "couldn't" fail:
    (a) the NPC module aborted on a top-level `new THREE.Vector3()` when THREE was
@@ -2414,7 +2418,7 @@ var MDL={tpl:{},state:{},warden:null,marshal:null,biscuit:null,marshalGroup:null
    - it re-renders on EVERY settle event, once synchronously at script eval (so the
      static placeholder is replaced immediately), and a watchdog scheduled at eval
      time — independent of initModels — forces any still-pending model to 'fallback'
-     at 45 s, so a pending state cannot survive the deadline no matter what threw. */
+     at 75 s, so a pending state cannot survive the deadline no matter what threw. */
 var MDL_KEYS=['knight','barbarian','skelW','skelM','xbot','robot','fox'];
 var MDL_LABELS={knight:'Warden (KayKit Knight, CC0)',barbarian:'Rust Orcs + bosses (KayKit Barbarian, CC0)',skelW:'The Drowned (KayKit Skeleton Warrior, CC0)',skelM:'Drowned swarm (KayKit Skeleton Minion, CC0)',xbot:'Marshal (X Bot, three.js MIT)',robot:'Iron Choir (RobotExpressive, three.js MIT)',fox:'Biscuit (Khronos Fox tinted golden, CC BY 4.0, self-hosted — a real rigged quadruped; the breed-correct Vinish.dev Golden Retriever, CC BY 4.0, is the planned upgrade for a later build)'};
 MDL_KEYS.forEach(function(k){MDL.state[k]='pending'});
@@ -2436,16 +2440,16 @@ function mdlStatus(){
     var clips='';try{var t=MDL.tpl[k];if(t&&t.availableStates)clips=' ('+t.availableStates().join('/')+')'}catch(e){clips=''}
     return MDL_LABELS[k]+': rigged GLB loaded'+clips;
    }
-   if(s==='fallback')return MDL_LABELS[k]+': GLB FAILED to load — articulated procedural fallback is running (not a rigged model)';
+   if(s==='fallback')return MDL_LABELS[k]+': GLB FAILED to load — articulated procedural fallback is running (not a rigged model)'+(MDL.errs&&MDL.errs[k]?' [reason: '+String(MDL.errs[k]).slice(0,90)+']':'');
    return MDL_LABELS[k]+': pending';
   }
-  el.textContent='Model status — '+MDL_KEYS.map(st).join(' · ')+'. Loader: self-hosted three.js r128 + a fresh GLTFLoader per model, callback-style, heroes first and enemy templates staggered one at a time (seven simultaneous GLB parses starved the thread and tripped the old watchdog — the same Knight file measures 7.9 s standalone, 76 clips), each result applied the instant it lands, with a 30 s per-model watchdog plus a 45 s global backstop — every entry above always reaches a final state (loaded, or fallback named) and one bad file can never stall the rest. Deaths: every KayKit rig and RobotExpressive play their real Death clips (Death_A / Death); deaths without a clip use the pooled verlet-ragdoll puppets — per-bone segment lengths measured from each GLB\u2019s own skeleton, animated\u2192dynamic flip on death, attachments parented to the head segment (recipe ported from the Babylon+Havok spike / cannon-es layout, MIT) — real constraint physics on a corpse puppet, honestly not full skeletal ragdoll on the skinned mesh.';
+  el.textContent='Model status — '+MDL_KEYS.map(st).join(' · ')+'. Loader: self-hosted three.js r128 + a fresh GLTFLoader per model, callback-style, heroes first and enemy templates staggered one at a time (seven simultaneous GLB parses starved the thread and tripped the old watchdog — the same Knight file measures 7.9 s standalone, 76 clips), each result applied the instant it lands, with a 30 s per-attempt watchdog, one automatic retry before any fallback is declared, and a 75 s global backstop — every entry above always reaches a final state (loaded, or fallback named with its reason) and one bad file can never stall the rest. Deaths: every KayKit rig and RobotExpressive play their real Death clips (Death_A / Death); deaths without a clip use the pooled verlet-ragdoll puppets — per-bone segment lengths measured from each GLB\u2019s own skeleton, animated\u2192dynamic flip on death, attachments parented to the head segment (recipe ported from the Babylon+Havok spike / cannon-es layout, MIT) — real constraint physics on a corpse puppet, honestly not full skeletal ragdoll on the skinned mesh.';
  }catch(e){/* the status line must never be able to break the page */}
 }
 /* Global backstop watchdog — scheduled at script eval, NOT inside initModels, so it
    fires even if the loader boot throws. A late genuine success still overwrites the
-   fallback state via mdlSettle when it lands. 45 s: staggered loads of seven GLBs
-   legitimately take a while on a software-rendered or low-end thread. */
+   fallback state via mdlSettle when it lands. 75 s: beyond the worst-case retry
+   window (two 30 s attempts + retry gap) for the first model in the chain. */
 setTimeout(function(){
  var forced=false;
  MDL_KEYS.forEach(function(k){if(MDL.state[k]==='pending'){MDL.state[k]='fallback';MDL.tpl[k]='fail';forced=true}});
@@ -2454,7 +2458,7 @@ setTimeout(function(){
   try{if(!MDL.biscuit&&npcClass())buildFallbackDog()}catch(e){}
  }
  mdlStatus();
-},45000);
+},75000);
 function hidePrims(group){group.children.slice().forEach(function(c){c.visible=false})}
 function attachWarden(npc){
  MDL.warden=npc;hidePrims(wardenGroup);wardenGroup.add(npc.group);npc.group.position.set(0,0.1,0);
@@ -2481,31 +2485,52 @@ function measureSkeleton(root){
  }catch(e){return null}
 }
 function loadModel(key,opts,onReady,onSettle){
- var settled=false;
- function fail(){if(settled)return;settled=true;mdlSettle(key,false);
+ /* RETRY-ON-FAILURE (audit correction): a load that errors, throws during build, or
+    hits its watchdog is retried ONCE with a fresh loader before any fallback is
+    declared — the observed failures were transient (they moved between models from
+    run to run under memory pressure), so a single retry converts most of them into
+    loads. The model stays 'pending' during the retry, so the status line only ever
+    shows a fallback for a file that failed twice, with both reasons recorded. */
+ var settled=false,attempts=0;
+ function fail(){
+  if(settled)return;settled=true;
+  if(!MDL.errs[key])MDL.errs[key]='watchdog: no settle within 30 s';
+  mdlSettle(key,false);
   if(key==='knight')buildFallbackHeroes();if(key==='fox')buildFallbackDog();
   if(key==='xbot'&&npcClass())createNPC({fallback:{type:'humanoid',color:0x8a6f4d,accent:0x2e7d32},scale:1.75,walkSpeed:5,runSpeed:12}).then(function(n){if(!MDL.marshal)attachMarshal(n)}).catch(function(){});
-  if(onSettle)onSettle(false);}
- /* 30 s per-model watchdog: generous on purpose — under software rendering a 4 MB
-    GLB parse can take ~8 s on an idle thread and far longer under contention; the
-    watchdog exists to catch a file that NEVER settles, not to race a slow parse. */
- var watchdog=setTimeout(fail,30000);
- try{
-  new THREE.GLTFLoader().load(MODEL_URLS[key],function(gltf){
-   if(settled)return;
-   try{
-    var NC=npcClass();if(!NC)throw new Error('NPC class unavailable');
-    var root=gltf.scene;
-    root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
-    if(opts.fitHeight){var box=new THREE.Box3().setFromObject(root);var h=Math.max(0.0001,box.max.y-box.min.y);root.scale.setScalar(opts.fitHeight/h);root.position.y=-box.min.y*(opts.fitHeight/h)}
-    else if(opts.scale&&opts.scale!==1)root.scale.setScalar(opts.scale);
-    var meas=measureSkeleton(root);if(meas)MDL.boneMeas[key]=meas;
-    var npc=new NC(root,opts);npc._clipOverrides=opts.clipMap||{};npc._wireAnimations(gltf);npc.setState('idle',{force:true});
-    settled=true;clearTimeout(watchdog);
-    mdlSettle(key,true,npc);if(onReady)onReady(npc);if(onSettle)onSettle(true);
-   }catch(e){clearTimeout(watchdog);fail()}
-  },undefined,function(){clearTimeout(watchdog);fail()});
- }catch(e){clearTimeout(watchdog);fail()}
+  if(onSettle)onSettle(false);
+ }
+ function retryOrFail(){
+  if(settled)return;
+  if(attempts<2){MDL.errs[key]=(MDL.errs[key]||'unknown')+' — retrying once';mdlStatus();setTimeout(function(){if(!settled)attempt()},700);}
+  else fail();
+ }
+ function attempt(){
+  attempts++;
+  var done=false;
+  /* 30 s per-attempt watchdog: generous on purpose — under software rendering a 4 MB
+     GLB parse can take ~8 s on an idle thread and far longer under contention; the
+     watchdog exists to catch a file that NEVER settles, not to race a slow parse. */
+  var watchdog=setTimeout(function(){if(done||settled)return;done=true;MDL.errs[key]='attempt '+attempts+': no settle within 30 s';retryOrFail();},30000);
+  try{
+   new THREE.GLTFLoader().load(MODEL_URLS[key],function(gltf){
+    if(done||settled)return;
+    try{
+     var NC=npcClass();if(!NC)throw new Error('NPC class unavailable');
+     var root=gltf.scene;
+     root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+     if(opts.fitHeight){var box=new THREE.Box3().setFromObject(root);var h=Math.max(0.0001,box.max.y-box.min.y);root.scale.setScalar(opts.fitHeight/h);root.position.y=-box.min.y*(opts.fitHeight/h)}
+     else if(opts.scale&&opts.scale!==1)root.scale.setScalar(opts.scale);
+     var meas=measureSkeleton(root);if(meas)MDL.boneMeas[key]=meas;
+     var npc=new NC(root,opts);npc._clipOverrides=opts.clipMap||{};npc._wireAnimations(gltf);npc.setState('idle',{force:true});
+     done=true;settled=true;clearTimeout(watchdog);
+     delete MDL.errs[key];
+     mdlSettle(key,true,npc);if(onReady)onReady(npc);if(onSettle)onSettle(true);
+    }catch(e){done=true;clearTimeout(watchdog);MDL.errs[key]='build: '+String(e&&e.message||e);retryOrFail()}
+   },undefined,function(err){if(done||settled)return;done=true;clearTimeout(watchdog);MDL.errs[key]='load: '+String(err&&err.message||err||'unknown');retryOrFail()});
+  }catch(e){clearTimeout(watchdog);MDL.errs[key]='load: '+String(e&&e.message||e);retryOrFail()}
+ }
+ attempt();
 }
 function initModels(){
  /* Guard via window.NPC / npcClass() — never a bare `typeof NPC`: on a TDZ binding
@@ -2524,7 +2549,13 @@ function initModels(){
   loadModel('barbarian',{fitHeight:3.4,clipMap:KAYKIT_CLIPS,walkSpeed:4,runSpeed:9},null,function(){
    loadModel('skelW',{fitHeight:3.1,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11},null,function(){
     loadModel('skelM',{fitHeight:2.5,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11},null,function(){
-     loadModel('robot',{scale:2.1,walkSpeed:4,runSpeed:9},null);
+     loadModel('robot',{scale:2.1,walkSpeed:4,runSpeed:9},null,function(){
+      /* The whole cast has settled — only now may the heavy harvest loads (PBR
+         textures, city props, PMREM environment) start. Measured race (Devlog #6):
+         when the HDR/PMREM + texture flood overlapped the GLB parses, the later
+         models failed under memory pressure; heroes that parsed before it won. */
+      if(window.__startHV)window.__startHV();
+     });
     });
    });
   });
@@ -3105,9 +3136,13 @@ setInterval(function(){
  }catch(e){}
 },400);
 /* boot */
-/* Delayed to 4 s (was 0.8 s): texture/HDR/prop loads used to compete with the character
-   GLBs for the main thread in the critical first seconds; heroes settle first now. */
-setTimeout(function(){hvLoadTextures();hvLoadProps();hvLoadEnv();hvStatus()},4000);
+/* Started by the model loader when the whole cast has settled (window.__startHV),
+   with a 50 s fallback timer in case the loader boot never ran. Measured race: the
+   HDR/PMREM + texture flood overlapping GLB parses made the later models fail under
+   memory pressure in the software-rendered browser; sequential phases do not race. */
+var __hvStarted=false;
+window.__startHV=function(){if(__hvStarted)return;__hvStarted=true;hvLoadTextures();hvLoadProps();hvLoadEnv();hvStatus()};
+setTimeout(function(){window.__startHV()},50000);
 requestAnimationFrame(hvLoop);
 </script>
 </body>
