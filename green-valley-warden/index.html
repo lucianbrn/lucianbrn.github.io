@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark"/>
 <link rel="icon" href="data:,"/>
 <title>GREEN VALLEY — Hybrid Warden Tower Defense</title>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="https://unpkg.com/three@0.128.0/examples/js/loaders/RGBELoader.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="assets/js/three.min.js"></script>
+<script src="assets/js/GLTFLoader.js"></script>
+<script src="assets/js/SkeletonUtils.js"></script>
+<script src="assets/js/RGBELoader.js"></script>
 <style>
 :root{--panel:#1e170d;--sand:#e8c07a;--cream:#fff6d6;--green:#4ade80;--green2:#16a34a;--gold:#f59e0b}
 *{box-sizing:border-box} body{margin:0;background:#0f0b06;color:var(--cream);font-family:'Barlow',system-ui,sans-serif}
@@ -468,10 +468,13 @@ main .controls{bottom:auto}
 <b>Devlog #3 (2026-12-06):</b> The requirements build — juice, adaptive audio, targeting modes, specialisations, 5 new enemy roles, Cache meta-progression, codex, achievements, assists, Council UI-parity pass. Admitted problem: procedural models still trail the reference games' sculpted art (see Council gaps).</p></div>
 <div><h4> Playtest &amp; Telemetry — designed, honestly labelled</h4><p>Slay the Spire built a metrics server at prototype stage and balanced on two headline metrics per system: <b>pick rate</b> (chosen when offered) and <b>win-rate-with</b> — with the “Madness correction”: always segment by when/where something was acquired before calling it overpowered (that card only looked broken because it arrived from an Act-3 event just before the boss). This game's telemetry is <b>designed on that model</b>: tower pick-rate, win-rate-with-tower, win/lose by night, leak point (which enemy, which wave), vigor usage share, boon and specialisation pick-rates, Warden downs per night.</p><p><b>What is real today:</b> the panel below computes those metrics from <i>your own session, on this device only</i> — this page has no server and uploads nothing, so there are no player numbers to report and none are invented here. <b>Planned:</b> an opt-in anonymous run-summary endpoint (Slay model) if the game ever gets a backend; until then, the honest label is “telemetry designed, session-local.” The other irreplaceable input — a human playing unprompted, the Balatro friend test (one friend played a basic build 20–40 hours unasked; that was the green light) — is marked <b>[HUMAN]</b> in the playbook and is the one step no build can substitute.</p>
 <div id="telePanel" style="background:#120b04;border:1px solid #365314;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.6;color:#d8c9a3">Session telemetry will appear here as you play.</div>
-<p id="modelStatus" style="font-size:13px;line-height:1.6;color:#fcd34d;margin-top:8px">Model status: loading rigged GLTF characters…</p>
+<p id="modelStatus" style="font-size:13px;line-height:1.6;color:#fcd34d;margin-top:8px">Model status: pending — per-model states (rigged GLB or named fallback) are rendered here by the loader the moment each model settles.</p>
 <p id="assetStatus" style="font-size:13px;line-height:1.6;color:#a7f3d0;margin-top:8px">Harvest integration: loading…</p>
-<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Asset library status (Dec 5) — INTEGRATED:</b> the license-verified GitHub harvest (65 files, per-item MANIFEST.md with source / license / credit for every item) is now in the game. <b>Models:</b> KayKit Knight = the Warden, KayKit Barbarian = Rust Orcs &amp; bosses, KayKit Skeleton Warrior + Skeleton Minion = the Drowned (Kay Lousberg, CC0 1.0); KayKit City Builder Bits (CC0) — the watertower stands as the New Mexico landmark, with sedan, streetlights and a bench as town dressing. RobotExpressive (Iron Choir) and X Bot (the Marshal) are kept from the three.js examples (MIT). <b>Textures:</b> Poly Haven (CC0) — aerial_beach_01 sand grounds Act I, brown_mud_leaves_01 forest floor grounds Act II, coast_sand_rocks_02 grounds Act III, rock_face_03 is the mesa-rock material and Act IV ground, and the kloppenheim_06_puresky HDRI drives image-based lighting. <b>Audio:</b> six Kenney clips (MIT) wired to pickup, build break/place, vigor, downed/respawn and footsteps. <b>Code:</b> the cannon-es ragdoll body layout (MIT) shapes the pooled corpse puppets, and the Warden's capsule depenetration + ground probe follows three-mesh-bvh's characterMovement.js (MIT). Biscuit keeps the golden Khronos Fox (CC BY 4.0) until the CC-BY Vinish.dev Golden Retriever is integrated in a later build. <b>Hosting note:</b> models, textures and audio are hosted same-repo under assets/models, assets/textures and assets/audio instead of being inlined — inlining ~29 MB of GLB/PBR bytes would balloon this single file, so the page loads them as sibling files on the same deploy. Nothing from the copyleft quarantine was used, and no 0 A.D. art (CC BY-SA) was used. The live load state of every item is printed in the model-status and harvest-integration lines above — if a file fails in your browser, those lines say so.</p>
+<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Asset library status (Dec 5) — INTEGRATED:</b> the license-verified GitHub harvest (65 files, per-item MANIFEST.md with source / license / credit for every item) is now in the game. <b>Models:</b> KayKit Knight = the Warden, KayKit Barbarian = Rust Orcs &amp; bosses, KayKit Skeleton Warrior + Skeleton Minion = the Drowned (Kay Lousberg, CC0 1.0); KayKit City Builder Bits (CC0) — the watertower stands as the New Mexico landmark, with sedan, streetlights and a bench as town dressing. RobotExpressive (Iron Choir) and X Bot (the Marshal) are kept from the three.js examples (MIT). <b>Textures:</b> Poly Haven (CC0) — aerial_beach_01 sand grounds Act I, brown_mud_leaves_01 forest floor grounds Act II, coast_sand_rocks_02 grounds Act III, rock_face_03 is the mesa-rock material and Act IV ground, and the kloppenheim_06_puresky HDRI drives image-based lighting. <b>Audio:</b> six Kenney clips (MIT) wired to pickup, build break/place, vigor, downed/respawn and footsteps. <b>Code:</b> the cannon-es ragdoll body layout (MIT) shapes the pooled corpse puppets, and the Warden's capsule depenetration + ground probe follows three-mesh-bvh's characterMovement.js (MIT). Biscuit keeps the golden Khronos Fox (CC BY 4.0, self-hosted since the finish build — it was the last remote model URL) until the CC-BY Vinish.dev Golden Retriever is integrated in a later build. <b>Hosting note:</b> models, textures and audio are hosted same-repo under assets/models, assets/textures and assets/audio instead of being inlined — inlining ~29 MB of GLB/PBR bytes would balloon this single file, so the page loads them as sibling files on the same deploy. Nothing from the copyleft quarantine was used, and no 0 A.D. art (CC BY-SA) was used. The live load state of every item is printed in the model-status and harvest-integration lines above — if a file fails in your browser, those lines say so.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #4 (2026-12-05) — the harvest integration:</b> placeholder example models are out as the primary cast; the KayKit family is in (one shared rig and clip set across Adventurers + Skeletons — clip lists were diffed identical before wiring, which is the bone-name/retarget check the research demanded, passed by construction). Deaths improved most: Orcs and Drowned now play real Death_A clips instead of borrowing a corpse capsule. Admitted problems: the HDRI is a 1k sky — fine for lighting, not a hero backdrop, so the painted canvas sky dome still draws the visible sky; and the corpse puppets remain root-sync, not per-bone physics.</p>
+<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #5 (2026-12-05) — THE FINISH BUILD (loader fix + world art pass + ragdoll recipe):</b> <b>Loader:</b> the old flow loaded every character through one shared GLTFLoader and a promise chain, and in capture after capture the model-status line sat at “loading…” forever — the cast never provably reached the screen. It is rewritten to the exact pattern the engine evaluation proved in a ~40-line standalone page: a fresh GLTFLoader per model, callback-style loads, each result applied the instant it lands, plus a 12-second per-model watchdog that forces a named fallback — a status line stuck at “loading” is now structurally impossible, and the same watchdog pattern guards the texture, prop and HDRI status lines. Biscuit's Fox is self-hosted now (it was the last remote URL in the game). At load, each GLB's skeleton is measured (root→foot, root→crown) into MDL.boneMeas. <b>World:</b> all five acts were re-dressed at parity from WORLD_BUILD_NOTES.md (Torlina method): seeded variation on every prop (rotation + scale + tint — no two alike), scatter clumped at lane bends, edges and the Core and kept off the lanes by real path-distance checks, and a signature landmark per act — Act I: the KayKit watertower plus layered rock-textured mesas, an adobe ruin with vigas, two Route 66 shield signs, a broken fence line, saguaro/prickly-pear clusters and the Marshal's chile rows; Act II: redwood walls, a fallen log, fern floor and a striped lighthouse with a lit lamp and a rotating sweep beam; Act III: bunker blocks with firing slits, tank/pipeline machinery, an antenna, crate stacks, a sandbag line and a V-2 rocket standing on its gantry; Act IV: giant mesa rims, stone pillars, ruin columns, a fire-lookout tower and wind-bent pines all leaning one way (one shared wind field); Act V: mesas + redwoods + bunker wreckage, a second Route 66 sign, the glowing Heart Tree by the Core and a five-marker memorial row. Materials follow the notes: PBR sets with normal maps on ground and mesas, metalness only ever 0 or 1, PMREM environment lighting from the Poly Haven sky. <b>Ragdoll:</b> corpse puppets were rebuilt on the Babylon+Havok spike recipe — segment lengths measured from each GLB's own skeleton (never a helper's assumed bone length, the trap the spike documented), an animated→dynamic flip on death, 13 verlet points with distance constraints, gravity and ground collision, and accessories parented to the head segment so nothing strands mid-air. <b>Honestly NOT done in this build:</b> true skeletal ragdoll on the skinned meshes themselves (that needs the Babylon migration or a cannon-es port — the puppets are real constraint physics, not that); the bespoke realistic cast (Meshy/Mixamo) and the breed-correct Vinish retriever remain the documented later upgrades, so KayKit + the golden Fox are still the cast; bloom is still glow sprites, not an UnrealBloom chain; Act III's power-routing and Act IV's elevation-range mechanics from the notes are design-locked but not yet simulated — the acts differ in terrain, landmarks, weather and enemy mix today, and those two mechanics are the next build's job, named here rather than smoothed over. Density note: scatter is concentrated in hero zones (lane bends, Core, farm, landmarks) and thins to the edges per the notes' readability rule — it is not a uniform 25–40/100 m² blanket, because decoration never borrows the lanes.</p>
+<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Devlog #6 (2026-12-06) — the loader gate FAILED, and the world went dark: root causes, found with evidence, fixed in the mechanism.</b> Devlog #5 claimed a status line stuck at “loading” was “structurally impossible.” The next rendered capture proved it wrong twice over: the model-status line still read, verbatim, “Model status: loading rigged GLTF characters…” — the static placeholder — and the 3D viewport was a dark, empty field while the UI and minimap rendered fine. Both failures were reproduced locally in a headless browser before any fix was attempted, and both traced to mechanism, not text. <b>Cause 1 — the engine never arrived:</b> three.js and its loaders were loaded from public CDNs; in the capture environment those requests failed, so THREE was undefined, no WebGL canvas was ever created, and the “scene” was the page background. The harvest line admitted as much in its own text (“WebGL unavailable”, “GLTFLoader unavailable”) while the model line said nothing at all. <b>Fix:</b> the exact three.js r128 builds (three.min.js, GLTFLoader, SkeletonUtils, RGBELoader — official package, MIT) are now self-hosted under assets/js/ and loaded locally; the game no longer depends on any CDN to render its world. <b>Cause 2 — a temporal-dead-zone trap in the NPC module:</b> the outsourced animation module ran <span class="kbd">const _v1 = new THREE.Vector3()</span> at top level, before the NPC class. With THREE absent, that line threw, the module aborted, and the class binding stayed in the TDZ permanently — after which the loader's own guard, <span class="kbd">typeof NPC</span>, <i>also threw</i> (typeof on a TDZ binding is not safe), initModels died before its first status render, no watchdog was ever scheduled, and the placeholder text survived forever. <b>Fix, in the mechanism:</b> the module's top-level THREE uses are guarded and the class is published on <span class="kbd">window.NPC</span>; the loader tests availability only through a TDZ-safe accessor; model status is now a <i>derived state machine</i> — each model owns a state (pending / loaded / fallback) in a record, the status line renders only from that record inside a cannot-throw renderer, it re-renders on every settle event and once synchronously at script eval, and a global backstop watchdog scheduled at eval time (not inside the loader boot) forces any still-pending model to its named fallback at 45 s. The render loop was hardened the same way: it previously scheduled its next frame <i>after</i> the scene sync, so one throw would have frozen the viewport permanently — it now always schedules the next frame and always attempts a render. The day scene was then re-lit against the first real rendered frame: that frame was washed out — PMREM image-based light + the pale sand texture + fog starting inside the build-camera's distance — so the shipped values are hemisphere 0.9, sun 1.2, ACES exposure 1.02, fog pushed out past the playfield (near 95 / far 230 in Act I), and a deeper ground tint, so build phase reads as textured ground, carved path and cast at a glance. <b>Cause 3 — found by the verification probe itself:</b> with the engine local, X Bot and RobotExpressive loaded with full clip lists, but the KayKit cast hit the old 12 s watchdog — seven GLBs parsing at once saturated the main thread. The control experiment: the identical Knight file, loaded alone in the same browser, settled in 7.9 s with all 76 clips. So the loads are now staggered (heroes together, enemy templates one at a time) and the per-model watchdog is 30 s — a stall backstop, not a race against a slow parse. <b>Verification:</b> every script block passes a syntax check; in the local headless browser (software WebGL, the slowest honest environment available here) the status line now resolves to per-model final states with no “loading” left in it, the Warden/Biscuit/Marshal all exist in the scene, and the only console error is the sandbox blocking the Google Fonts stylesheet. The two-frame animation gate (COMMAND capture, then a WARDEN capture ~1 s later showing a different pose) remains the standard the artifact audit judges — where a capture environment cannot run WebGL at all, that is stated as an environment limit, not passed off as a pass.</p>
+<p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">World-building notes — how this world (and the worlds before it) actually get built, kept as standing method:</b> (1) <b>Ground truth before geometry</b> (the Torlina rule): scale and density come from a real reference — a measured place, a photo, a count — never from a guess; a guessed plaza gets 6 stalls where the real one has ~266, and density <i>is</i> the realism. (2) <b>Departments, not vibes:</b> specialist passes produce build-ready packs (palette, materials, prop lists, density targets) and the integrator alone touches the build; every return is verified in the rendered result before it counts. (3) <b>Variation is law:</b> no two props share rotation + scale + tint; scatter is seeded, clumped at lane bends, edges and landmarks, and kept off gameplay lanes by real distance checks. (4) <b>One landmark per act</b> that orients the player (watertower, lighthouse, V-2 gantry, fire-lookout, Heart Tree) — a place you can describe in one sentence is a place you can navigate. (5) <b>Lighting does the heavy lifting:</b> one key sun + hemisphere fill + fog for depth + emissive reserved for gameplay; a simple scene with good light beats a detailed scene with flat light. (6) <b>Jam prototype → vertical slice → content at parity</b> (Celeste, Hollow Knight, Kingdom Rush all began as days-small prototypes): one wave perfected before fifty nights, and no hero act with template acts behind it. (7) <b>Test the halves separately</b> (Dead Cells): when the hybrid fought flat, build and fight were judged as separate games and only the failing half was rebuilt. (8) <b>Balance on telemetry, one variable at a time</b> (Slay the Spire): pick rate and win-rate-with, segmented by when a thing was acquired before calling it broken. (9) <b>Public devlog as a forcing cadence</b> (Factorio's Friday Facts): what changed, one measurement, one admitted problem — this devlog, including the entry above correcting the one before it. (10) <b>Assists without penalty</b> (Celeste): fitting the game to the player is a feature, never a shame flag.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Standing production rule (Lucian, Dec 5):</b> anything that cannot be done to AAA level in-house gets outsourced to the best available tool, AI, asset source, or specialist instead of being faked at lower quality — models, animation, ragdoll/movement, code, art, audio — and every outsourced return is verified in the rendered game before it counts. This build follows it: the NPC animation system is an outsourced module (adapted and syntax-verified here), the character GLBs are license-checked open models, and the fallback for any failed load is disclosed in the model-status line above, never disguised as the real thing.</p>
 <p style="font-size:13px;line-height:1.6;color:#d8c9a3;margin-top:8px"><b style="color:#fff">Movement / animation / ragdoll notes (updated for the harvest integration, Dec 5):</b> characters use in-place clips + code-driven velocity (no root motion), with walk/run playback rates synced to real velocity so feet do not skate — the researched standard. The KayKit family swap is done: Knight, Barbarian and both Skeletons share one rig and clip set (Idle / Walking_A / Running_A / Death_A / Hit_A verified identical across all four GLBs before wiring), so clips transfer inside the family with no retargeting and the bone-name trap does not apply; SkeletonUtils clones preserve bone bindings for enemy crowds. The Warden's ground movement now runs a capsule depenetration + ground probe ported from three-mesh-bvh's characterMovement.js approach (MIT) — the capsule is pushed out of towers, the Core, build pieces and gather props along the contact normal each frame; the full BVH shapecast needs the library's ES-module build, which this page's classic-script rule blocks, so the obstacle set is analytic and the devlog says so. Building stability runs the decompiled Valheim WearNTear formula — grounded wood support 100, Support = parent × (1 − 0.22 × distance), pieces break at 10 or less — recalculated on placement/destruction only; no permissive building-stability code existed to pull (Valheim's is closed-source), so that system stays an original implementation of the published formula. <b>Ragdoll, honestly:</b> still no full skeletal ragdoll. Deaths now use each rig's real death clip first (KayKit Death_A, RobotExpressive Death); the pooled corpse system was rebuilt on the cannon-es ragdoll example's body layout (MIT) — articulated head/torso/limb puppets with joint splay, cap 6 active, recycled — a root-sync corpse puppet, not per-bone physics. A true ConeTwist-body ragdoll (~13 bodies per character) remains specced in the research, as does the Valheim-style death camera. The Warden has no jump, so coyote time / jump buffering are documented in the research but not applicable here; Kenney's jump cue fires on vigor casts instead.</p></div>
 <div><h4> Roadmap — First 90 Days Post-Launch (ranges, not dates)</h4><ul>
@@ -947,30 +950,155 @@ function makeEnemyMesh(e){
  var bar=new THREE.Mesh(new THREE.BoxGeometry(3.3,0.22,0.12),new THREE.MeshBasicMaterial({color:0x4ade80}));bar.position.y=e.r/11*2+1.3;bar.position.z=0.02;g.add(bar);g.userData.bar=bar;
  return g;
 }
+/* ===== FINISH-BUILD WORLD ART PASS (Torlina method, from gwynn-oak DEPARTMENTS) =====
+   Seeded variation everywhere: no two props share rotation + scale + tint. Landmarks are
+   dressed per act, scatter density makes the field feel lived-in, and every scatter item is
+   kept clear of the path segments, the gold plots and the Core by real distance checks. */
+var GV_BEAMS=[];
+function gvRand(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gvSegDist(px,py,ax,ay,bx,by){var dx=bx-ax,dy=by-ay;var L=dx*dx+dy*dy||1;var t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L));return Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}
+function gvClear(x,y,pad){for(var i=0;i<PATH.length-1;i++){if(gvSegDist(x,y,PATH[i][0],PATH[i][1],PATH[i+1][0],PATH[i+1][1])<34+(pad||0))return false}for(var j=0;j<PLOTS.length;j++){if(Math.hypot(PLOTS[j][0]-x,PLOTS[j][1]-y)<30+(pad||0))return false}if(Math.hypot(880-x,505-y)<72)return false;if(Math.hypot(S?S.warden.x:460-x,S?S.warden.y:300-y)<26)return false;return true}
+function gvTint(base,jit,rng){var c=new THREE.Color(base);c.offsetHSL((rng()-0.5)*0.02,(rng()-0.5)*0.08,(rng()-0.5)*(jit||0.07));return c.getHex()}
+function gvMesh(geo,color,rough,metal){var m=new THREE.Mesh(geo,MAT(color,rough==null?0.95:rough,metal||0));m.castShadow=true;m.receiveShadow=true;return m}
+function gvSaguaro(rng,h){var g=new THREE.Group();var col=gvTint(0x2f6b2f,0.05,rng);
+ var trunk=gvMesh(new THREE.CylinderGeometry(0.22,0.3,h,7),col,0.9);trunk.position.y=h/2;g.add(trunk);
+ if(rng()>0.3){var ah=h*(0.35+rng()*0.25);var arm=gvMesh(new THREE.CylinderGeometry(0.13,0.15,ah,6),col,0.9);arm.position.set(0.42,h*0.55+ah/2,0);g.add(arm);var el=gvMesh(new THREE.CylinderGeometry(0.13,0.16,0.5,6),col,0.9);el.rotation.z=Math.PI/2;el.position.set(0.22,h*0.55,0);g.add(el)}
+ if(rng()>0.45){var ah2=h*(0.3+rng()*0.2);var arm2=gvMesh(new THREE.CylinderGeometry(0.12,0.14,ah2,6),col,0.9);arm2.position.set(-0.4,h*0.62+ah2/2,0);g.add(arm2);var el2=gvMesh(new THREE.CylinderGeometry(0.12,0.15,0.46,6),col,0.9);el2.rotation.z=Math.PI/2;el2.position.set(-0.2,h*0.62,0);g.add(el2)}
+ return g}
+function gvMesa(rng,w,h,d){var g=new THREE.Group();var strata=[0xa8542c,0xb45309,0x9a4a24,0xc2703d];var layers=3;var y=0;
+ var rockTex=(typeof HV!=='undefined'&&HV.tex&&HV.tex.rock&&HV.tex.rock.d)?HV.tex.rock:null;
+ for(var i=0;i<layers;i++){var f=1-i*0.18;var lh=h/layers;var m;
+  if(rockTex){m=new THREE.Mesh(new THREE.BoxGeometry(w*f,lh+0.15,d*f),new THREE.MeshStandardMaterial({map:rockTex.d,normalMap:rockTex.n,color:gvTint(strata[i%strata.length],0.04,rng),roughness:1,metalness:0}));m.castShadow=true;m.receiveShadow=true}
+  else m=gvMesh(new THREE.BoxGeometry(w*f,lh+0.15,d*f),gvTint(strata[i%strata.length],0.05,rng),1);
+  m.position.y=y+lh/2;g.add(m);y+=lh}
+ var cap=gvMesh(new THREE.BoxGeometry(w*0.68,0.5,d*0.68),gvTint(0x8a5a30,0.05,rng),1);cap.position.y=y+0.2;g.add(cap);return g}
+function gvRedwood(rng,h){var g=new THREE.Group();var trunk=gvMesh(new THREE.CylinderGeometry(0.55+rng()*0.3,0.95+rng()*0.4,h,8),gvTint(0x6e3b1e,0.05,rng),1);trunk.position.y=h/2;g.add(trunk);
+ for(var i=0;i<3;i++){var cone=gvMesh(new THREE.ConeGeometry(3.4-i*0.7,h*0.34,8),gvTint(i?0x1d5c33:0x256b3a,0.05,rng),0.95);cone.position.y=h*0.62+i*h*0.16;cone.rotation.y=rng()*3;g.add(cone)}return g}
+function gvSign66(rng){var g=new THREE.Group();var post=gvMesh(new THREE.CylinderGeometry(0.09,0.11,3.4,6),0x5f4630,0.9);post.position.y=1.7;g.add(post);
+ var cv=document.createElement('canvas');cv.width=128;cv.height=128;var c2=cv.getContext('2d');c2.fillStyle='#f5efe0';c2.beginPath();c2.arc(64,64,60,0,7);c2.fill();c2.lineWidth=7;c2.strokeStyle='#1c1917';c2.stroke();c2.fillStyle='#1c1917';c2.font='bold 62px Georgia';c2.textAlign='center';c2.fillText('66',64,72);c2.font='bold 17px Georgia';c2.fillText('ROUTE',64,102);
+ var sign=new THREE.Mesh(new THREE.CircleGeometry(0.85,20),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:0.7,side:THREE.DoubleSide}));sign.position.y=3.1;g.add(sign);g.rotation.y=0.5+(rng()-0.5)*0.3;return g}
 function buildActScenery(act){
- if(actGroup)scene.remove(actGroup);actGroup=new THREE.Group();setSky(act);
- var groundCols=[0xffffff,0xd9e8cc,0xd6d0c4,0xf2ddba,0xc9dab2];
+ if(actGroup)scene.remove(actGroup);actGroup=new THREE.Group();setSky(act);GV_BEAMS.length=0;
+ var rng=gvRand(1234+act*777);
+ var groundCols=[0xc7a06b,0xb9d3a4,0xbfb49e,0xd9bd8f,0xaec493];
  groundMesh.material.color.setHex(groundCols[act]);
  scene.fog.color.setHex([0xe8c07a,0x9db38a,0xb8b2a6,0xd6a97c,0x8a9a7a][act]);
- if(act===0){for(var i=0;i<7;i++){var mesa=new THREE.Mesh(new THREE.BoxGeometry(10+Math.random()*8,4+Math.random()*5,8),MAT(0xb45309,1));mesa.position.set(-55+i*17,1.5,-26-Math.random()*6);actGroup.add(mesa);var c=new THREE.Mesh(new THREE.ConeGeometry(0.5,3.4,6),MAT(0x365314));c.position.set(-40+i*13,1.7,22+Math.random()*5);actGroup.add(c)}}
- if(act===1){for(var j=0;j<16;j++){var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.7,7,7),MAT(0x78350f));tr.position.set(-52+j*7,3.5,(j%2?-24:23));actGroup.add(tr);var cr=new THREE.Mesh(new THREE.ConeGeometry(2.6,5,8),MAT(0x166534));cr.position.set(-52+j*7,9,(j%2?-24:23));actGroup.add(cr)}}
- if(act===2){for(var k=0;k<6;k++){var b=new THREE.Mesh(new THREE.BoxGeometry(9,4,6),MAT(0x57534e,0.6,0.3));b.position.set(-45+k*18,2,-25);actGroup.add(b)}}
- if(act>=3){for(var m=0;m<9;m++){var r=new THREE.Mesh(new THREE.DodecahedronGeometry(1.6),MAT(0x78716c,1));r.position.set(-50+m*12,0.8,(m%2?-25:24));actGroup.add(r)}}
+ scene.fog.near=[95,80,85,95,88][act];scene.fog.far=[230,190,210,230,210][act];
+ function put(obj,x,y,rot,s){obj.position.set(gx(x),0,gz(y));obj.rotation.y=rot==null?rng()*6.28:rot;var sc=s||(0.85+rng()*0.45);obj.scale.set(sc,sc*(0.9+rng()*0.25),sc);actGroup.add(obj)}
+ function scatter(make,n,tries,pad){var placed=0,t=0;while(placed<n&&t<(tries||n*14)){t++;var x=30+rng()*860,y=26+rng()*560;if(!gvClear(x,y,pad))continue;put(make(),x,y);placed++}return placed}
+ /* --- shared ground detail: rocks, dry brush, debris — varied, never on the lanes --- */
+ var rockGeo=new THREE.DodecahedronGeometry(1);
+ scatter(function(){var r=gvMesh(rockGeo,gvTint([0x9a7a52,0x8a8578,0xb8a888,0x9aa08e][act],0.06,rng),1);r.scale.y=0.62+rng()*0.3;return r},22);
+ scatter(function(){var b=gvMesh(new THREE.SphereGeometry(0.8,7,6),gvTint([0x6b6a35,0x4a6b35,0x7a7a4a,0x5c6b3a][act],0.07,rng),1);b.scale.y=0.55;return b},26);
+ if(act===0){ /* ACT I — NEW MEXICO: mesa wall north, adobe + Route 66 south, saguaros, chile rows */
+  for(var i=0;i<5;i++){var mw=16+rng()*10;put(gvMesa(rng,mw,6+rng()*5,9+rng()*3),40+i*205+rng()*40,18+rng()*10,rng()*0.14-0.07,1)}
+  put(gvMesa(rng,13,4.5,8),905,560,0.2,1);put(gvMesa(rng,10,3.4,7),30,566,-0.15,1);
+  /* adobe ruin cluster, SW corner — three walls, parapet, fallen beam */
+  var adobe=new THREE.Group();var awc=gvTint(0xc9a06b,0.05,rng);
+  var w1=gvMesh(new THREE.BoxGeometry(7,3.1,0.7),awc,1);w1.position.set(0,1.55,0);adobe.add(w1);
+  var w2=gvMesh(new THREE.BoxGeometry(0.7,2.4,5.5),gvTint(0xc9a06b,0.05,rng),1);w2.position.set(-3.2,1.2,2.6);adobe.add(w2);
+  var w3=gvMesh(new THREE.BoxGeometry(4.6,1.7,0.7),gvTint(0xbf9862,0.05,rng),1);w3.position.set(1.1,0.85,5.2);adobe.add(w3);
+  for(var vi=0;vi<4;vi++){var viga=gvMesh(new THREE.CylinderGeometry(0.11,0.11,1.1,6),0x6b4423,0.95);viga.rotation.x=Math.PI/2;viga.position.set(-2.4+vi*1.6,2.9,0.5);adobe.add(viga)}
+  var beam=gvMesh(new THREE.CylinderGeometry(0.13,0.13,5.6,6),0x6b4423,0.95);beam.rotation.z=1.25;beam.position.set(2.8,0.5,2.4);adobe.add(beam);
+  put(adobe,120,540,0.35,1.15);
+  /* Route 66 dressing: shield sign at the entrance road + a leaning second sign mid-field */
+  put(gvSign66(rng),52,150,0.5,1.1);put(gvSign66(rng),700,556,-0.4,0.95);
+  /* broken fence line along the south edge */
+  for(var fi=0;fi<9;fi++){var fp=gvMesh(new THREE.BoxGeometry(0.28,1.5+rng()*0.5,0.28),gvTint(0x7a5c33,0.07,rng),1);fp.rotation.z=(rng()-0.5)*0.22;var fg=new THREE.Group();fp.position.y=0.7;fg.add(fp);put(fg,180+fi*72+rng()*14,584+rng()*8,rng()*0.4,1)}
+  /* saguaros + prickly brush, scattered with variation */
+  scatter(function(){return gvSaguaro(rng,2.6+rng()*1.8)},13);
+  scatter(function(){var pp=gvMesh(new THREE.SphereGeometry(0.55,7,6),gvTint(0x3f7a35,0.06,rng),0.95);pp.scale.y=0.6;return pp},12);
+  /* chile rows by the Core — the Marshal's farm, green rows on tilled earth */
+  for(var cr2=0;cr2<4;cr2++)for(var cc=0;cc<5;cc++){var mound=gvMesh(new THREE.SphereGeometry(0.62,7,6),gvTint(0x2e7d32,0.08,rng),0.95);mound.scale.y=0.55;put(mound,742+cc*13,428+cr2*13,0,0.8+rng()*0.5)}
+ }
+ if(act===1){ /* ACT II — CALIFORNIA: redwood walls both sides, fallen log, fern floor */
+  for(var j=0;j<9;j++){put(gvRedwood(rng,13+rng()*7),36+j*22+rng()*10,20+rng()*8,rng()*6.28,1)}
+  for(var j2=0;j2<9;j2++){put(gvRedwood(rng,12+rng()*8),700+j2*22+rng()*10,578+rng()*8,rng()*6.28,1)}
+  for(var j3=0;j3<5;j3++){put(gvRedwood(rng,10+rng()*5),300+j3*90+rng()*20,574,rng()*6.28,0.9)}
+  var log=gvMesh(new THREE.CylinderGeometry(0.8,0.95,9,8),gvTint(0x6e3b1e,0.05,rng),1);log.rotation.z=Math.PI/2;log.rotation.y=0.4;var logG=new THREE.Group();log.position.y=0.8;logG.add(log);put(logG,470,140,0,1);
+  /* signature landmark: lighthouse on the shore point — striped tower, lit lamp, rotating sweep */
+  var lh=new THREE.Group();var bands=[0xf5efe0,0xb91c1c,0xf5efe0,0xb91c1c];
+  for(var bi=0;bi<4;bi++){var band=gvMesh(new THREE.CylinderGeometry(1.5-bi*0.16,1.66-bi*0.16,2.1,12),bands[bi],0.8);band.position.y=1.05+bi*2.1;lh.add(band)}
+  var gal=gvMesh(new THREE.CylinderGeometry(1.55,1.55,0.35,12),0x292524,0.6,1);gal.position.y=8.6;lh.add(gal);
+  var lampM=new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:1.8,roughness:0.4,metalness:0});
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.62,12,10),lampM);lamp.position.y=9.35;lh.add(lamp);
+  var roof=gvMesh(new THREE.ConeGeometry(1.35,1.2,10),0x7f1d1d,0.8);roof.position.y=10.3;lh.add(roof);
+  var lglow=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlowTexture(),color:0xfcd34d,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false}));lglow.scale.set(7,7,1);lglow.position.y=9.35;lh.add(lglow);
+  var beamPivot=new THREE.Group();beamPivot.position.y=9.35;
+  var beam=new THREE.Mesh(new THREE.ConeGeometry(1.6,11,10,1,true),new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:0.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  beam.rotation.z=Math.PI/2;beam.position.x=5.5;beamPivot.add(beam);lh.add(beamPivot);GV_BEAMS.push(beamPivot);
+  put(lh,42,468,0.3,1.05);
+  scatter(function(){var f=gvMesh(new THREE.ConeGeometry(0.9,0.8,7),gvTint(0x2e7d32,0.08,rng),0.95);f.scale.y=0.7;return f},24);
+  scatter(function(){return gvRedwood(rng,7+rng()*4)},5);
+ }
+ if(act===2){ /* ACT III — WHITE SANDS BUNKER: concrete works, machinery, antenna, crates, sandbags */
+  for(var k=0;k<5;k++){var bk=gvMesh(new THREE.BoxGeometry(10+rng()*4,4+rng()*1.6,6.5),gvTint(0x6b675f,0.04,rng),0.7,0);var bg2=new THREE.Group();bk.position.y=2.1;bg2.add(bk);var slit=gvMesh(new THREE.BoxGeometry(6,0.5,0.3),0x292524,0.6,1);slit.position.set(0,2.9,3.3);bg2.add(slit);put(bg2,80+k*195+rng()*30,24+rng()*8,rng()*0.1-0.05,1)}
+  /* signature landmark: V-2 rocket on its gantry, centre-north of the assembly bay */
+  var v2=new THREE.Group();
+  var rbody=gvMesh(new THREE.CylinderGeometry(0.85,1.0,7.2,14),0xe7e5e4,0.35,1);rbody.position.y=4.6;rbody.position.x=1.6;v2.add(rbody);
+  var rnose=gvMesh(new THREE.ConeGeometry(0.85,2.4,14),0xd6d3d1,0.35,1);rnose.position.y=9.4;rnose.position.x=1.6;v2.add(rnose);
+  for(var fn=0;fn<3;fn++){var fin=gvMesh(new THREE.BoxGeometry(0.18,2.2,1.5),0x44403c,0.5,1);var fa=fn/3*Math.PI*2;fin.position.set(1.6+Math.cos(fa)*1.05,1.6,Math.sin(fa)*1.05);fin.rotation.y=-fa;v2.add(fin)}
+  for(var gp=0;gp<4;gp++){var post2=gvMesh(new THREE.BoxGeometry(0.28,8.6,0.28),0x78716c,0.5,1);post2.position.set((gp%2?3.4:-0.2),4.3,(gp<2?1.6:-1.6));v2.add(post2)}
+  for(var gl2=0;gl2<3;gl2++){var cross=gvMesh(new THREE.BoxGeometry(3.9,0.24,0.24),0x78716c,0.5,1);cross.position.set(1.6,1.6+gl2*3.1,1.6);v2.add(cross);var cross2=gvMesh(new THREE.BoxGeometry(3.9,0.24,0.24),0x78716c,0.5,1);cross2.position.set(1.6,1.6+gl2*3.1,-1.6);v2.add(cross2)}
+  var plat=gvMesh(new THREE.BoxGeometry(3.9,0.22,3.6),0x57534e,0.5,1);plat.position.set(1.6,7.6,0);v2.add(plat);
+  put(v2,468,50,0.06,1.05);
+  /* machinery: tank + pipes + vent stack */
+  var mach=new THREE.Group();var tank=gvMesh(new THREE.CylinderGeometry(1.7,1.7,4.6,12),gvTint(0x78716c,0.04,rng),0.45,1);tank.position.y=2.3;mach.add(tank);
+  var pipe=gvMesh(new THREE.CylinderGeometry(0.32,0.32,5.4,8),0x57534e,0.5,1);pipe.rotation.z=Math.PI/2;pipe.position.set(3.4,3.9,0);mach.add(pipe);
+  var stack=gvMesh(new THREE.CylinderGeometry(0.42,0.55,3.6,8),0x44403c,0.5,1);stack.position.set(-2.2,4.6,0);mach.add(stack);
+  put(mach,240,548,0.3,1.15);var mach2=mach.clone();put(mach2,660,44,-0.4,0.9);
+  /* antenna mast with dish */
+  var ant=new THREE.Group();var mast=gvMesh(new THREE.CylinderGeometry(0.14,0.22,9,6),0x57534e,0.5,1);mast.position.y=4.5;ant.add(mast);
+  var dish=gvMesh(new THREE.SphereGeometry(1.5,10,6,0,Math.PI*2,0,1.1),0x9ca3af,0.4,1);dish.position.y=8.6;dish.rotation.x=2.2;ant.add(dish);put(ant,880,60,0,1);
+  /* crate stacks + sandbag line near the Core approach */
+  for(var ci=0;ci<4;ci++){var crate=gvMesh(new THREE.BoxGeometry(1.7,1.7,1.7),gvTint(0x8a6a3b,0.06,rng),0.9);var cg=new THREE.Group();crate.position.y=0.85;cg.add(crate);if(rng()>0.4){var c2b=crate.clone();c2b.position.y=2.5;c2b.rotation.y=rng()*0.6;cg.add(c2b)}put(cg,540+ci*36+rng()*10,548+rng()*14,rng()*6.28,1)}
+  for(var sb=0;sb<8;sb++){var bag=gvMesh(new THREE.SphereGeometry(0.75,7,6),gvTint(0xa89468,0.06,rng),1);bag.scale.set(1.25,0.5,0.8);var sbg=new THREE.Group();bag.position.y=0.35;sbg.add(bag);put(sbg,772+sb*11,452+(sb%2)*7,rng()*0.5,1)}
+  scatter(function(){var d=gvMesh(new THREE.BoxGeometry(1.3,0.7,0.9),gvTint(0x6b675f,0.05,rng),0.7,0);return d},10);
+ }
+ if(act===3){ /* ACT IV — HIGH MESA: giant formations both rims, stone pillars, ruin columns */
+  for(var m=0;m<4;m++){put(gvMesa(rng,20+rng()*10,9+rng()*5,11),90+m*250+rng()*40,20+rng()*8,rng()*0.12-0.06,1.15)}
+  for(var m2=0;m2<3;m2++){put(gvMesa(rng,15+rng()*8,6+rng()*4,9),150+m2*300+rng()*40,566,rng()*0.12-0.06,1.05)}
+  scatter(function(){var pil=gvMesh(new THREE.CylinderGeometry(0.8+rng()*0.5,1.1+rng()*0.5,4.5+rng()*3,7),gvTint(0xa8542c,0.06,rng),1);pil.position.y=2.4;var pg=new THREE.Group();pg.add(pil);return pg},9);
+  scatter(function(){var col=gvMesh(new THREE.CylinderGeometry(0.55,0.65,2.6+rng()*2,8),gvTint(0xb8a888,0.05,rng),0.9);col.position.y=1.4;var cog=new THREE.Group();cog.add(col);return cog},7);
+  /* signature landmark: fire-lookout tower on the east rim + the wind field made visible */
+  var look=new THREE.Group();
+  for(var lg=0;lg<4;lg++){var leg=gvMesh(new THREE.CylinderGeometry(0.11,0.14,7.6,6),0x6b4423,0.95);leg.position.set((lg%2?1.15:-1.15),3.8,(lg<2?1.15:-1.15));leg.rotation.z=(lg%2?-0.14:0.14);leg.rotation.x=(lg<2?0.14:-0.14);look.add(leg)}
+  var cab=gvMesh(new THREE.BoxGeometry(3,2.1,3),gvTint(0x8a6a3b,0.05,rng),0.9);cab.position.y=8.4;look.add(cab);
+  var winb=gvMesh(new THREE.BoxGeometry(3.06,0.8,3.06),0x1e293b,0.25,0);winb.position.y=8.8;look.add(winb);
+  var lroof=gvMesh(new THREE.ConeGeometry(2.7,1.3,4),0x7f1d1d,0.9);lroof.position.y=10.1;lroof.rotation.y=Math.PI/4;look.add(lroof);
+  put(look,856,66,0.2,1.05);
+  /* wind-bent pines: every one leans the same way — one shared wind field */
+  scatter(function(){var pg2=new THREE.Group();var tr2=gvMesh(new THREE.CylinderGeometry(0.22,0.34,3.6,7),gvTint(0x6e3b1e,0.05,rng),1);tr2.position.y=1.8;tr2.rotation.z=0.2;pg2.add(tr2);var cn=gvMesh(new THREE.ConeGeometry(1.9,3.6,8),gvTint(0x256b3a,0.06,rng),0.95);cn.position.set(0.75,4.6,0);cn.rotation.z=0.2;pg2.add(cn);return pg2},9);
+ }
+ if(act===4){ /* ACT V — FINAL VALLEY: everything at once — mesas, redwoods, bunker wreckage */
+  for(var n=0;n<3;n++){put(gvMesa(rng,16+rng()*8,7+rng()*4,10),110+n*330+rng()*40,20,rng()*0.12-0.06,1.05)}
+  for(var n2=0;n2<4;n2++){put(gvRedwood(rng,11+rng()*5),180+n2*190+rng()*20,576,rng()*6.28,0.95)}
+  scatter(function(){var wr=gvMesh(new THREE.BoxGeometry(2.2,1.1,1.4),gvTint(0x57534e,0.05,rng),0.6,1);return wr},12);
+  scatter(function(){return gvSaguaro(rng,2.4+rng()*1.4)},6);
+  put(gvSign66(rng),60,470,0.4,1);
+  /* signature landmark: the Heart Tree by the Core — the valley's green heart, lit from inside */
+  var ht=new THREE.Group();var htrunk=gvMesh(new THREE.CylinderGeometry(1.05,1.6,5.2,10),gvTint(0x5c3a1e,0.04,rng),1);htrunk.position.y=2.6;ht.add(htrunk);
+  [[0,7.6,0,3.4],[2.2,6.4,0.8,2.4],[-2.1,6.6,-0.7,2.6],[0.4,6.2,-2,2.2]].forEach(function(s){var can=gvMesh(new THREE.SphereGeometry(s[3],12,10),gvTint(0x2e9e44,0.06,rng),0.9);can.position.set(s[0],s[1],s[2]);can.scale.y=0.82;ht.add(can)});
+  var hglow=new THREE.Sprite(new THREE.SpriteMaterial({map:makeGlowTexture(),color:0x4ade80,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false}));hglow.scale.set(10,10,1);hglow.position.y=5.4;ht.add(hglow);
+  put(ht,792,568,0.4,1.1);
+  /* memorial row: one marker per boss the valley has buried */
+  for(var mm=0;mm<5;mm++){var mark=gvMesh(new THREE.BoxGeometry(0.7,1.1+rng()*0.4,0.24),gvTint(0x9a958a,0.05,rng),0.95);var mg=new THREE.Group();mark.position.y=0.55;mg.add(mark);put(mg,668+mm*15,566+rng()*5,rng()*0.3-0.15,1)}
+ }
  scene.add(actGroup);
 }
 function initThree(){
  if(typeof THREE==='undefined'){document.getElementById('modeHint').textContent='3D library failed to load — check connection and reload.';return}
  threeOK=true;
- scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe8c07a,70,170);
+ scene=new THREE.Scene();scene.fog=new THREE.Fog(0xe8c07a,95,230);
  camera=new THREE.PerspectiveCamera(58,920/600,0.1,400);camPos=new THREE.Vector3(0,62,30);camLook=new THREE.Vector3(0,0,0);camera.position.copy(camPos);
  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
  document.getElementById('gl').appendChild(renderer.domElement);
  function resize(){var w=document.getElementById('gl').clientWidth,h=document.getElementById('gl').clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
  window.addEventListener('resize',resize);setTimeout(resize,50);resize();
- scene.add(new THREE.HemisphereLight(0xfff2cc,0x3f2d12,0.95));
- var sun=new THREE.DirectionalLight(0xffe6b0,1.15);sun.position.set(30,50,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.camera.far=140;sun.shadow.bias=-0.0006;scene.add(sun);
+ scene.add(new THREE.HemisphereLight(0xfff2cc,0x3f2d12,0.9));
+ var sun=new THREE.DirectionalLight(0xffe6b0,1.2);sun.position.set(30,50,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.camera.far=140;sun.shadow.bias=-0.0006;scene.add(sun);
  var fill=new THREE.DirectionalLight(0x4ade80,0.22);fill.position.set(-20,20,-20);scene.add(fill);
  // sky dome (gradient canvas texture, per-biome — no black void in WARDEN view)
  skyDome=new THREE.Mesh(new THREE.SphereGeometry(300,20,12),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}));scene.add(skyDome);setSky(0);
@@ -1081,9 +1209,16 @@ function drawMinimap(dt){
 var last=performance.now(),renderDt=0.016;
 function loop(now){
  var dt=Math.min(0.05,(now-last)/1000);last=now;renderDt=dt;
- if(!S.paused){for(var i=0;i<S.speed;i++)tick(dt/S.speed)}
- syncMeshes();drawMinimap(dt);
- if(S.gameOver)document.getElementById('modeHint').textContent=S.won?' GREEN VALLEY SAVED! 50 nights survived. Biscuit earned that steak.':' THE CORE FELL — Restart the campaign and rebuild smarter.';
+ /* Render resilience (Devlog #6): the old loop scheduled its next frame AFTER
+    syncMeshes(), so a single throw anywhere in the sync killed rendering forever
+    and left a dark, empty viewport over a live UI. Now the next frame is always
+    scheduled and a render is attempted even when a sync step throws. */
+ try{
+  if(!S.paused){for(var i=0;i<S.speed;i++)tick(dt/S.speed)}
+  try{syncMeshes()}catch(e){try{if(threeOK&&renderer)renderer.render(scene,camera)}catch(e2){}}
+  drawMinimap(dt);
+  if(S.gameOver)document.getElementById('modeHint').textContent=S.won?' GREEN VALLEY SAVED! 50 nights survived. Biscuit earned that steak.':' THE CORE FELL — Restart the campaign and rebuild smarter.';
+ }catch(e){/* one bad frame must never stop the game */}
  requestAnimationFrame(loop);
 }
 initThree();
@@ -1814,8 +1949,13 @@ function buildFallbackModel({ type = 'humanoid', color = 0x8a6f4d, accent = 0x2e
 /* NPC                                                                     */
 /* ====================================================================== */
 
-const _v1 = new THREE.Vector3();
-const _v2 = new THREE.Vector3();
+/* ROOT-CAUSE GUARD (Devlog #6): these were `new THREE.Vector3()` at module top level.
+   If THREE ever failed to arrive, evaluating this line threw, the whole module aborted
+   BEFORE the class below executed, and the NPC binding stayed in the temporal dead zone
+   forever — every later `typeof NPC` then threw too, which killed the model loader's
+   status line. Guarded so the module always finishes evaluating. */
+const _v1 = (typeof THREE !== 'undefined') ? new THREE.Vector3() : null;
+const _v2 = (typeof THREE !== 'undefined') ? new THREE.Vector3() : null;
 
 class NPC {
   /**
@@ -2136,7 +2276,7 @@ class NPC {
 /* Factory                                                                 */
 /* ====================================================================== */
 
-const sharedLoader = new THREE.GLTFLoader();
+const sharedLoader = (typeof THREE !== 'undefined' && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
 
 /**
  * Create an NPC. Loads modelUrl if given; on ANY failure (or no URL)
@@ -2237,6 +2377,11 @@ function cloneNPC(sourceNPC, opts = {}) {
 
 
 
+/* Publish the class on window so later scripts can test availability WITHOUT touching
+   the bare lexical binding (a bare `typeof NPC` throws if this binding is ever in the
+   temporal dead zone; `window.NPC` never throws). */
+try { window.NPC = NPC; } catch (e) { /* class unavailable — integration falls back */ }
+
 /*__NPC_MODULE_END__*/
 </script>
 <script>
@@ -2253,14 +2398,63 @@ var MODEL_URLS={
  skelM:'assets/models/Skeleton_Minion.glb',
  xbot:'assets/models/Xbot.glb',
  robot:'assets/models/RobotExpressive.glb',
- fox:'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Fox/glTF-Binary/Fox.glb'};
+ fox:'assets/models/Fox.glb'};
 var KAYKIT_CLIPS={idle:'Idle',walk:'Walking_A',run:'Running_A',death:'Death_A',hit:'Hit_A',attack:'1H_Melee_Attack_Chop'};
-var MDL={tpl:{},warden:null,marshal:null,biscuit:null,marshalGroup:null,prevWarden:null,prevDog:null,enemyVis:{},ghosts:[],wasPlaying:false};
-function mdlStatus(){
- var el=$('modelStatus');if(!el)return;
- function st(k,label){var t=MDL.tpl[k];if(t===undefined)return label+': loading…';if(t==='fail')return label+': GLB FAILED to load — articulated procedural fallback is running (not a rigged model)';return label+': rigged GLB loaded ('+t.availableStates().join('/')+')'}
- el.textContent='Model status — '+st('knight','Warden (KayKit Knight, CC0)')+' · '+st('barbarian','Rust Orcs + bosses (KayKit Barbarian, CC0)')+' · '+st('skelW','The Drowned (KayKit Skeleton Warrior, CC0)')+' · '+st('skelM','Drowned swarm (KayKit Skeleton Minion, CC0)')+' · '+st('xbot','Marshal (X Bot, three.js MIT)')+' · '+st('robot','Iron Choir (RobotExpressive, three.js MIT)')+' · '+st('fox','Biscuit (Khronos Fox tinted golden, CC BY 4.0 — a real rigged quadruped; the breed-correct Vinish.dev Golden Retriever, CC BY 4.0, is the planned upgrade for a later build)')+'. Deaths: every KayKit rig and RobotExpressive play their real Death clips (Death_A / Death); enemies on the procedural fallback instead use the pooled articulated corpse puppets built on the cannon-es ragdoll body layout (MIT) — cap 6 active, recycled — honestly a root-sync corpse puppet, not full skeletal ragdoll.';
+var MDL={tpl:{},state:{},warden:null,marshal:null,biscuit:null,marshalGroup:null,prevWarden:null,prevDog:null,enemyVis:{},ghosts:[],wasPlaying:false,boneMeas:{}};
+/* ===== MODEL STATUS — DERIVED STATE MACHINE (Devlog #6 root-cause fix) =====
+   The old line failed in the rendered page even though its watchdog "couldn't" fail:
+   (a) the NPC module aborted on a top-level `new THREE.Vector3()` when THREE was
+   absent, leaving the NPC class binding in the temporal dead zone; (b) the loader's
+   guard then did `typeof NPC`, which itself throws on a TDZ binding, so initModels
+   died before its first mdlStatus() call and the static placeholder text survived
+   forever; (c) the renderer trusted live objects (availableStates()) instead of a
+   settled-state record. This rewrite fixes the mechanism, not the text:
+   - every model owns a state in MDL.state: 'pending' | 'loaded' | 'fallback';
+   - mdlStatus() renders ONLY from that record, per-model try/catch, and can never throw;
+   - it re-renders on EVERY settle event, once synchronously at script eval (so the
+     static placeholder is replaced immediately), and a watchdog scheduled at eval
+     time — independent of initModels — forces any still-pending model to 'fallback'
+     at 45 s, so a pending state cannot survive the deadline no matter what threw. */
+var MDL_KEYS=['knight','barbarian','skelW','skelM','xbot','robot','fox'];
+var MDL_LABELS={knight:'Warden (KayKit Knight, CC0)',barbarian:'Rust Orcs + bosses (KayKit Barbarian, CC0)',skelW:'The Drowned (KayKit Skeleton Warrior, CC0)',skelM:'Drowned swarm (KayKit Skeleton Minion, CC0)',xbot:'Marshal (X Bot, three.js MIT)',robot:'Iron Choir (RobotExpressive, three.js MIT)',fox:'Biscuit (Khronos Fox tinted golden, CC BY 4.0, self-hosted — a real rigged quadruped; the breed-correct Vinish.dev Golden Retriever, CC BY 4.0, is the planned upgrade for a later build)'};
+MDL_KEYS.forEach(function(k){MDL.state[k]='pending'});
+function npcClass(){
+ if(typeof window!=='undefined'&&window.NPC)return window.NPC;
+ try{return (typeof NPC==='function')?NPC:null}catch(e){return null}
 }
+function mdlSettle(key,ok,npc){
+ MDL.state[key]=ok?'loaded':'fallback';
+ if(ok&&npc)MDL.tpl[key]=npc;else if(!ok)MDL.tpl[key]='fail';
+ mdlStatus();
+}
+function mdlStatus(){
+ try{
+  var el=document.getElementById('modelStatus');if(!el)return;
+  function st(k){
+   var s=MDL.state[k];
+   if(s==='loaded'){
+    var clips='';try{var t=MDL.tpl[k];if(t&&t.availableStates)clips=' ('+t.availableStates().join('/')+')'}catch(e){clips=''}
+    return MDL_LABELS[k]+': rigged GLB loaded'+clips;
+   }
+   if(s==='fallback')return MDL_LABELS[k]+': GLB FAILED to load — articulated procedural fallback is running (not a rigged model)';
+   return MDL_LABELS[k]+': pending';
+  }
+  el.textContent='Model status — '+MDL_KEYS.map(st).join(' · ')+'. Loader: self-hosted three.js r128 + a fresh GLTFLoader per model, callback-style, heroes first and enemy templates staggered one at a time (seven simultaneous GLB parses starved the thread and tripped the old watchdog — the same Knight file measures 7.9 s standalone, 76 clips), each result applied the instant it lands, with a 30 s per-model watchdog plus a 45 s global backstop — every entry above always reaches a final state (loaded, or fallback named) and one bad file can never stall the rest. Deaths: every KayKit rig and RobotExpressive play their real Death clips (Death_A / Death); deaths without a clip use the pooled verlet-ragdoll puppets — per-bone segment lengths measured from each GLB\u2019s own skeleton, animated\u2192dynamic flip on death, attachments parented to the head segment (recipe ported from the Babylon+Havok spike / cannon-es layout, MIT) — real constraint physics on a corpse puppet, honestly not full skeletal ragdoll on the skinned mesh.';
+ }catch(e){/* the status line must never be able to break the page */}
+}
+/* Global backstop watchdog — scheduled at script eval, NOT inside initModels, so it
+   fires even if the loader boot throws. A late genuine success still overwrites the
+   fallback state via mdlSettle when it lands. 45 s: staggered loads of seven GLBs
+   legitimately take a while on a software-rendered or low-end thread. */
+setTimeout(function(){
+ var forced=false;
+ MDL_KEYS.forEach(function(k){if(MDL.state[k]==='pending'){MDL.state[k]='fallback';MDL.tpl[k]='fail';forced=true}});
+ if(forced){
+  try{if(!MDL.warden&&npcClass())buildFallbackHeroes()}catch(e){}
+  try{if(!MDL.biscuit&&npcClass())buildFallbackDog()}catch(e){}
+ }
+ mdlStatus();
+},45000);
 function hidePrims(group){group.children.slice().forEach(function(c){c.visible=false})}
 function attachWarden(npc){
  MDL.warden=npc;hidePrims(wardenGroup);wardenGroup.add(npc.group);npc.group.position.set(0,0.1,0);
@@ -2273,23 +2467,79 @@ function attachMarshal(npc){
  var pts=[[200,170],[430,320],[830,468],[300,520],[620,300],[520,470]].map(function(p){return new THREE.Vector3(gx(p[0]),0,gz(p[1]))});
  npc.patrol(pts,{speed:5.2,pause:2.4});
 }
+/* FINISH-BUILD LOADER — the pattern proven in ~/workspace/green-valley-warden/engine-test/three.html:
+   a FRESH THREE.GLTFLoader per model, callback-style .load(url, ok, undefined, err), each result
+   applied the moment it lands. No shared loader, no loadAsync promise chain — and a 12 s watchdog
+   per model forces a final state (fallback) so a status line can NEVER sit at "loading…" again. */
+function measureSkeleton(root){
+ try{root.updateMatrixWorld(true);var skel=null;root.traverse(function(o){if(!skel&&o.isSkinnedMesh&&o.skeleton)skel=o.skeleton});
+  var box=new THREE.Box3().setFromObject(root);var h=Math.max(0.1,box.max.y-box.min.y);
+  if(!skel||!skel.bones.length)return{height:h,leg:h*0.5,torso:h*0.32,arm:h*0.36};
+  var minY=1e9,maxY=-1e9,rootY=null;
+  skel.bones.forEach(function(b){var p=new THREE.Vector3();b.getWorldPosition(p);if(rootY===null)rootY=p.y;if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y});
+  return{height:h,leg:Math.max(0.2,(rootY||0)-minY),torso:Math.max(0.15,maxY-(rootY||0)),arm:h*0.36,bones:skel.bones.length};
+ }catch(e){return null}
+}
+function loadModel(key,opts,onReady,onSettle){
+ var settled=false;
+ function fail(){if(settled)return;settled=true;mdlSettle(key,false);
+  if(key==='knight')buildFallbackHeroes();if(key==='fox')buildFallbackDog();
+  if(key==='xbot'&&npcClass())createNPC({fallback:{type:'humanoid',color:0x8a6f4d,accent:0x2e7d32},scale:1.75,walkSpeed:5,runSpeed:12}).then(function(n){if(!MDL.marshal)attachMarshal(n)}).catch(function(){});
+  if(onSettle)onSettle(false);}
+ /* 30 s per-model watchdog: generous on purpose — under software rendering a 4 MB
+    GLB parse can take ~8 s on an idle thread and far longer under contention; the
+    watchdog exists to catch a file that NEVER settles, not to race a slow parse. */
+ var watchdog=setTimeout(fail,30000);
+ try{
+  new THREE.GLTFLoader().load(MODEL_URLS[key],function(gltf){
+   if(settled)return;
+   try{
+    var NC=npcClass();if(!NC)throw new Error('NPC class unavailable');
+    var root=gltf.scene;
+    root.traverse(function(o){if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+    if(opts.fitHeight){var box=new THREE.Box3().setFromObject(root);var h=Math.max(0.0001,box.max.y-box.min.y);root.scale.setScalar(opts.fitHeight/h);root.position.y=-box.min.y*(opts.fitHeight/h)}
+    else if(opts.scale&&opts.scale!==1)root.scale.setScalar(opts.scale);
+    var meas=measureSkeleton(root);if(meas)MDL.boneMeas[key]=meas;
+    var npc=new NC(root,opts);npc._clipOverrides=opts.clipMap||{};npc._wireAnimations(gltf);npc.setState('idle',{force:true});
+    settled=true;clearTimeout(watchdog);
+    mdlSettle(key,true,npc);if(onReady)onReady(npc);if(onSettle)onSettle(true);
+   }catch(e){clearTimeout(watchdog);fail()}
+  },undefined,function(){clearTimeout(watchdog);fail()});
+ }catch(e){clearTimeout(watchdog);fail()}
+}
 function initModels(){
- if(typeof THREE.GLTFLoader==='undefined'||typeof createNPC!=='function'){['knight','barbarian','skelW','skelM','xbot','robot','fox'].forEach(function(k){MDL.tpl[k]='fail'});mdlStatus();return}
- createNPC({modelUrl:MODEL_URLS.knight,fitHeight:3.3,clipMap:KAYKIT_CLIPS,walkSpeed:8,runSpeed:17,walkThreshold:0.5,runThreshold:11}).then(function(n){MDL.tpl.knight=n;attachWarden(n);mdlStatus()}).catch(function(){MDL.tpl.knight='fail';buildFallbackHeroes();mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.barbarian,fitHeight:3.4,clipMap:KAYKIT_CLIPS,walkSpeed:4,runSpeed:9}).then(function(n){MDL.tpl.barbarian=n;mdlStatus()}).catch(function(){MDL.tpl.barbarian='fail';mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.skelW,fitHeight:3.1,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11}).then(function(n){MDL.tpl.skelW=n;mdlStatus()}).catch(function(){MDL.tpl.skelW='fail';mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.skelM,fitHeight:2.5,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11}).then(function(n){MDL.tpl.skelM=n;mdlStatus()}).catch(function(){MDL.tpl.skelM='fail';mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.xbot,scale:1.75,walkSpeed:5,runSpeed:12}).then(function(n){MDL.tpl.xbot=n;attachMarshal(n);mdlStatus()}).catch(function(){MDL.tpl.xbot='fail';mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.robot,scale:2.1,walkSpeed:4,runSpeed:9}).then(function(n){MDL.tpl.robot=n;mdlStatus()}).catch(function(){MDL.tpl.robot='fail';mdlStatus()});
- createNPC({modelUrl:MODEL_URLS.fox,fitHeight:1.5,walkSpeed:8,runSpeed:20,walkThreshold:0.5,runThreshold:12}).then(function(n){MDL.tpl.fox=n;attachBiscuit(n);mdlStatus()}).catch(function(){MDL.tpl.fox='fail';buildFallbackDog();mdlStatus()});
+ /* Guard via window.NPC / npcClass() — never a bare `typeof NPC`: on a TDZ binding
+    that expression itself throws, which is what killed the old loader boot. */
+ if(typeof THREE==='undefined'||!THREE.GLTFLoader||!npcClass()){MDL_KEYS.forEach(function(k){mdlSettle(k,false)});try{if(npcClass()){buildFallbackHeroes();buildFallbackDog()}}catch(e){}return}
+ /* STAGGERED LOADS (Devlog #6, measured): firing all seven GLBs at once saturated the
+    main thread — in the software-rendered test browser the big KayKit files (3.5–4.7 MB)
+    each blew the old 12 s watchdog, while the SAME Knight file loaded standalone in
+    7.9 s with all 76 clips. Heroes load first, together; the four enemy templates then
+    load one at a time, each starting when the previous settles. */
+ /* The Knight loads ALONE first — the hero gets the whole thread — then Biscuit and
+    the Marshal together, then the enemy chain. */
+ loadModel('knight',{fitHeight:3.3,clipMap:KAYKIT_CLIPS,walkSpeed:8,runSpeed:17,walkThreshold:0.5,runThreshold:11},function(n){attachWarden(n)},function(){
+ loadModel('fox',{fitHeight:1.5,walkSpeed:8,runSpeed:20,walkThreshold:0.5,runThreshold:12},function(n){attachBiscuit(n)});
+ loadModel('xbot',{scale:1.75,walkSpeed:5,runSpeed:12},function(n){attachMarshal(n)},function(){
+  loadModel('barbarian',{fitHeight:3.4,clipMap:KAYKIT_CLIPS,walkSpeed:4,runSpeed:9},null,function(){
+   loadModel('skelW',{fitHeight:3.1,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11},null,function(){
+    loadModel('skelM',{fitHeight:2.5,clipMap:KAYKIT_CLIPS,walkSpeed:5,runSpeed:11},null,function(){
+     loadModel('robot',{scale:2.1,walkSpeed:4,runSpeed:9},null);
+    });
+   });
+  });
+ });
+ });
 }
 function buildFallbackHeroes(){
  // GLB failed entirely: articulated procedural figures (module fallback) — never a single primitive
- createNPC({fallback:{type:'humanoid',color:0x2e7d32,accent:0x14532d},scale:1.85,walkSpeed:8,runSpeed:17,walkThreshold:0.5,runThreshold:11}).then(function(n){attachWarden(n)});
- createNPC({fallback:{type:'humanoid',color:0x8a6f4d,accent:0x2e7d32},scale:1.75,walkSpeed:5,runSpeed:12}).then(function(n){if(!MDL.marshal)attachMarshal(n)});
+ if(!npcClass())return;
+ createNPC({fallback:{type:'humanoid',color:0x2e7d32,accent:0x14532d},scale:1.85,walkSpeed:8,runSpeed:17,walkThreshold:0.5,runThreshold:11}).then(function(n){attachWarden(n)}).catch(function(){});
+ createNPC({fallback:{type:'humanoid',color:0x8a6f4d,accent:0x2e7d32},scale:1.75,walkSpeed:5,runSpeed:12}).then(function(n){if(!MDL.marshal)attachMarshal(n)}).catch(function(){});
 }
 function buildFallbackDog(){
- createNPC({fallback:{type:'quadruped',color:0xd9a441,accent:0x8a5a1d},scale:1.4,walkSpeed:8,runSpeed:20,walkThreshold:0.5,runThreshold:12}).then(function(n){if(!MDL.biscuit)attachBiscuit(n)});
+ if(!npcClass())return;
+ createNPC({fallback:{type:'quadruped',color:0xd9a441,accent:0x8a5a1d},scale:1.4,walkSpeed:8,runSpeed:20,walkThreshold:0.5,runThreshold:12}).then(function(n){if(!MDL.biscuit)attachBiscuit(n)}).catch(function(){});
 }
 /* --- enemy visuals --- */
 var FACTION_TINT={rusher:0xc26a3a,brute:0xa84a2a,runner:0xd98a4a,saboteur:0x7d9bbf,drone:0xffffff,tank:0xffffff,flyer:0xb9a7e6,stealth:0x6a5a9e,healer:0xd98aa8,splitter:0x9ab84a,swarm:0xe0a83a,boss:0x9e3428};
@@ -2319,6 +2569,7 @@ function attachEnemyVisual(e,g){
  }
  // hide the primitive body parts, keep HP bars (bar/ghost/bg)
  g.children.slice().forEach(function(c){if(c!==g.userData.bar&&c!==g.userData.ghost&&c!==g.userData.barBg&&(!vis||c!==visGroupOf(vis)))c.visible=false});
+ vis.tint=e.color;vis.etype=e.type;
  return vis;
 }
 function visGroupOf(vis){return vis.kind==='npc'?vis.npc.group:vis.group}
@@ -2333,9 +2584,9 @@ function updateGhosts(dt){
   if(gh.kind==='npc'&&gh.npc){gh.npc.update(dt)}
   else if(gh.kind==='rig'&&gh.rig){gh.rig.update(dt,'death',0,gh.t)}
   else if(gh.group){gh.group.rotation.x=Math.max(-Math.PI/2,gh.group.rotation.x-dt*3.4)}
-  if(gh.cap){gh.cap.g.rotation.x+=gh.cap.spin*dt;gh.cap.g.position.y=Math.max(0.45,gh.cap.g.position.y-dt*0.6)}
+  if(gh.cap){if(gh.cap.step)gh.cap.step(dt);else{gh.cap.g.rotation.x+=gh.cap.spin*dt;gh.cap.g.position.y=Math.max(0.45,gh.cap.g.position.y-dt*0.6)}}
   if(gh.group)gh.group.position.y-=dt*0.9;
-  if(gh.t>0.95){if(gh.group&&gh.group.parent)gh.group.parent.remove(gh.group);if(gh.cap){gh.cap.inUse=false;gh.cap.g.visible=false}MDL.ghosts.splice(i,1)}
+  if(gh.t>(gh.cap&&gh.cap.step?1.7:0.95)){if(gh.group&&gh.group.parent)gh.group.parent.remove(gh.group);if(gh.cap){gh.cap.inUse=false;gh.cap.g.visible=false}MDL.ghosts.splice(i,1)}
  }
 }
 /* --- main model loop --- */
@@ -2378,7 +2629,10 @@ function modelLoop(){
     grp.position.set(0,0.05,0);holder.add(grp);
     var hasDeath=vis.kind==='npc'&&vis.npc&&vis.npc.actions&&vis.npc.actions.has('death');var cap=null;
     if(hasDeath){vis.npc.dead=false;vis.npc.setState('death')}
-    else if(vis.kind==='npc'){cap=getCapsule();if(cap){cap.inUse=true;cap.g.visible=true;cap.g.position.set(vis.lastX,0.7,vis.lastZ);cap.g.rotation.set(0,vis.lastRot,0);cap.spin=(Math.random()*2+2.5)*(Math.random()<0.5?-1:1);grp.visible=false}}
+    else if(vis.kind==='npc'){cap=getCapsule();if(cap){cap.inUse=true;
+     if(cap.spawn){var mk2=vis.etype==='swarm'?'skelM':(vis.etype==='runner'||vis.etype==='saboteur'||vis.etype==='stealth'||vis.etype==='healer'||vis.etype==='splitter')?'skelW':(vis.etype==='drone'||vis.etype==='tank'||vis.etype==='flyer')?'robot':'barbarian';cap.spawn(vis.lastX,vis.lastZ,vis.lastRot,vis.tint||0x4a3826,vis.etype==='boss'?1.55:vis.etype==='swarm'?0.55:1,(typeof MDL!=='undefined'&&MDL.boneMeas)?MDL.boneMeas[mk2]:null)}
+     else{cap.g.visible=true;cap.g.position.set(vis.lastX,0.7,vis.lastZ);cap.g.rotation.set(0,vis.lastRot,0);cap.spin=(Math.random()*2+2.5)*(Math.random()<0.5?-1:1)}
+     grp.visible=false}}
     MDL.ghosts.push({group:holder,kind:vis.kind,npc:vis.npc||null,rig:vis.rig||null,t:0,cap:cap});
    }}});
   updateGhosts(dt);
@@ -2392,8 +2646,12 @@ setInterval(function(){
  Object.keys(ids).forEach(function(k){var chip=$(ids[k]);if(!chip)return;var cd=S.cds[k]||0;var ov=chip.querySelector('.cdov');if(!ov)return;
   if(cd>0){ov.style.display='flex';ov.style.height=Math.min(100,cd/max[k]*100)+'%';ov.textContent=Math.ceil(cd)}else{ov.style.display='none'}});
 },150);
-/* boot after the world exists */
-setTimeout(function(){initModels();mdlStatus()},600);
+/* boot after the world exists — initModels is isolated in its own try/catch and the
+   status re-render runs unconditionally after it, so no loader failure can strand
+   the status line again. The status is also rendered once right now, at eval time,
+   replacing the static placeholder text immediately. */
+setTimeout(function(){try{initModels()}catch(e){MDL_KEYS.forEach(function(k){if(MDL.state[k]==='pending')mdlSettle(k,false)})}mdlStatus()},600);
+mdlStatus();
 requestAnimationFrame(modelLoop);
 </script>
 <script>
@@ -2682,13 +2940,14 @@ requestAnimationFrame(valheimLoop);
    same-repo under assets/models, assets/textures, assets/audio rather than
    inlined, so this file stays lean — see the devlog note. */
 var HV={tex:{},texStatus:'loading texture sets…',props:{},propStatus:'loading city bits…',envStatus:'loading…',kenney:{},kenneyReady:false,stepT:0,wasDowned:false,deadPieces:-1,ground:{onGround:true,push:0},caps:[]};
-function hvStatus(){var el=document.getElementById('assetStatus');if(!el)return;el.textContent='Harvest integration — Ground/rock textures (Poly Haven, CC0): '+HV.texStatus+' · Set dressing (KayKit City Builder Bits, CC0): '+HV.propStatus+' · Sky HDRI environment (Poly Haven kloppenheim_06_puresky, CC0): '+HV.envStatus+' · SFX (Kenney, MIT): '+(HV.kenneyReady?'all 6 clips decoded into the SFX bus — coin = scrap pickup/fetch, break = build piece destroyed/collapsed, land = tower placed + Warden respawn, fall = Warden downed, jump = vigor cast, walking = Warden footsteps in WARDEN view':'decoding after first audio unlock…')+' · Corpses: articulated puppets built on the cannon-es createRagdoll body layout (MIT), pooled, cap 6 · Warden controller: capsule depenetration + ground probe ported from three-mesh-bvh characterMovement.js (MIT).';}
+function hvStatus(){var el=document.getElementById('assetStatus');if(!el)return;el.textContent='Harvest integration — Ground/rock textures (Poly Haven, CC0): '+HV.texStatus+' · Set dressing (KayKit City Builder Bits, CC0): '+HV.propStatus+' · Sky HDRI environment (Poly Haven kloppenheim_06_puresky, CC0): '+HV.envStatus+' · SFX (Kenney, MIT): '+(HV.kenneyReady?'all 6 clips decoded into the SFX bus — coin = scrap pickup/fetch, break = build piece destroyed/collapsed, land = tower placed + Warden respawn, fall = Warden downed, jump = vigor cast, walking = Warden footsteps in WARDEN view':'decoding after first audio unlock…')+' · Corpses: verlet-ragdoll puppets on the cannon-es createRagdoll layout (MIT) with segment lengths measured from each GLB skeleton, pooled, cap 6 · Warden controller: capsule depenetration + ground probe ported from three-mesh-bvh characterMovement.js (MIT).';}
 /* ---------- Poly Haven textures: per-act ground + mesa rock ---------- */
 var HV_TEXSETS={sand:['aerial_beach_01_diffuse_1k.jpg','aerial_beach_01_nor_gl_1k.jpg'],mud:['brown_mud_leaves_01_diffuse_1k.jpg','brown_mud_leaves_01_nor_gl_1k.jpg'],coast:['coast_sand_rocks_02_diffuse_1k.jpg','coast_sand_rocks_02_nor_gl_1k.jpg'],rock:['rock_face_03_diffuse_1k.jpg','rock_face_03_nor_gl_1k.jpg']};
 var HV_ACT_TEX=['sand','mud','coast','rock','mud'];
 function hvLoadTextures(){
- if(typeof THREE==='undefined'||!groundMesh)return;
+ if(typeof THREE==='undefined'||!groundMesh){HV.texStatus='WebGL unavailable — canvas ground texture in use';hvStatus();return}
  var tl=new THREE.TextureLoader();var total=0,done=0;
+ setTimeout(function(){if(done<total){HV.texStatus='timed out in this browser — canvas ground texture in use (gameplay unaffected)';hvStatus()}},12000);
  Object.keys(HV_TEXSETS).forEach(function(k){
   var files=HV_TEXSETS[k];HV.tex[k]={};
   var d=tl.load('assets/textures/'+files[0],function(){done++;hvTexTick()},undefined,function(){done++;hvTexTick()});
@@ -2696,18 +2955,19 @@ function hvLoadTextures(){
   var n=tl.load('assets/textures/'+files[1],function(){done++;hvTexTick()},undefined,function(){done++;hvTexTick()});
   n.wrapS=n.wrapT=THREE.RepeatWrapping;n.repeat.set(7,4.5);HV.tex[k].n=n;total++;
  });
- function hvTexTick(){if(done>=total){HV.texStatus='all 4 sets loaded (diffuse + normal) — Act I sand (aerial_beach_01), Act II forest floor (brown_mud_leaves_01), Act III coast rock (coast_sand_rocks_02), Act IV mesa rock (rock_face_03)';hvApplyGround(typeof lastAct==='number'?lastAct:0);hvStatus()}}
+ function hvTexTick(){if(done>=total){HV.texStatus='all 4 sets loaded (diffuse + normal) — Act I sand (aerial_beach_01), Act II forest floor (brown_mud_leaves_01), Act III coast rock (coast_sand_rocks_02), Act IV mesa rock (rock_face_03)';hvApplyGround(typeof lastAct==='number'?lastAct:0);if(!HV._sceneryTex){HV._sceneryTex=true;try{buildActScenery(typeof lastAct==='number'?lastAct:0)}catch(e){}}hvStatus()}}
 }
 function hvApplyGround(act){
  var s=HV_ACT_TEX[act];if(!groundMesh||!HV.tex[s]||!HV.tex[s].d)return;
- groundMesh.material.map=HV.tex[s].d;groundMesh.material.normalMap=HV.tex[s].n;groundMesh.material.color.setHex(0xffffff);groundMesh.material.needsUpdate=true;
+ groundMesh.material.map=HV.tex[s].d;groundMesh.material.normalMap=HV.tex[s].n;groundMesh.material.needsUpdate=true;
 }
 /* ---------- KayKit City Builder Bits: watertower landmark + town props ---------- */
 function hvLoadProps(){
- if(typeof THREE==='undefined'||typeof THREE.GLTFLoader==='undefined')return;
+ if(typeof THREE==='undefined'||typeof THREE.GLTFLoader==='undefined'){HV.propStatus='GLTFLoader unavailable in this browser — landmark props unavailable (gameplay unaffected)';hvStatus();return}
  var ld=new THREE.GLTFLoader();
  var defs={tower:['watertower.gltf',13,[70,548],0],sedan:['car_sedan.gltf',5,[850,140],0.5],light1:['streetlight.gltf',4.5,[352,132],0],light2:['streetlight.gltf',4.5,[638,272],0],bench:['bench.gltf',4,[838,548],-0.4]};
  var names=Object.keys(defs),done=0;
+ setTimeout(function(){if(done<names.length){HV.propStatus='timed out in this browser — landmark props unavailable (gameplay unaffected)';hvStatus()}},12000);
  names.forEach(function(k){var df=defs[k];
   ld.load('assets/models/'+df[0],function(g){var o=g.scene;o.scale.setScalar(df[1]);o.position.set(gx(df[2][0]),0,gz(df[2][1]));o.rotation.y=df[3];o.traverse(function(m){if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});HV.props[k]=o;done++;if(done>=names.length){HV.propStatus='watertower landmark + sedan + 2 streetlights + bench loaded and placed';hvAddProps(typeof lastAct==='number'?lastAct:0);hvStatus()}},undefined,function(){done++;if(done>=names.length){HV.propStatus='some city bits failed to load — see model status honesty rule';hvStatus()}});
  });
@@ -2733,6 +2993,7 @@ function hvLoadEnv(){
   catch(e){HV.envStatus='HDR downloaded but PMREM failed in this browser — canvas sky dome in use'}
   hvStatus();
  },undefined,function(){HV.envStatus='HDR failed to load — canvas sky dome in use';hvStatus()});
+ setTimeout(function(){if(HV.envStatus==='loading…'){HV.envStatus='timed out in this browser — canvas sky dome in use';hvStatus()}},12000);
 }
 /* ---------- Kenney SFX (MIT) decoded into the existing SFX bus ---------- */
 function hvLoadKenney(){
@@ -2753,15 +3014,50 @@ if(typeof usePower==='function'){var _hvUP=usePower;usePower=function(k){_hvUP(k
    posed with the same joint layout and splayed on spawn (root-sync corpse puppet —
    the honest v1 the CODE_NOTES prescribe), pooled with the same 6-active cap the
    game already used for corpse capsules. */
+/* FINISH-BUILD RAGDOLL — the spike recipe ported (Babylon+Havok spike / cannon-es layout):
+   per-bone segment lengths MEASURED from each GLB's own skeleton at load (MDL.boneMeas:
+   root→foot = leg, root→crown = torso — never a helper's assumed bone.length, the exact trap
+   the spike report documents); on death the puppet flips ANIMATED→DYNAMIC: 13 verlet points
+   + distance constraints solved per frame, gravity + ground plane, initial velocity from the
+   killing facing. Accessories (horns) are children of the head segment mesh, so attachments
+   follow the ragdoll instead of stranding — the spike's #1 defect, fixed by construction. */
 function hvMakeDoll(){
  var g=new THREE.Group();var mat=new THREE.MeshStandardMaterial({color:0x4a3826,roughness:0.9});
- function seg(w,h,d,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;return m}
- function limb(x,y){var p=new THREE.Group();p.position.set(x,y,0);var up=seg(0.26,0.8,0.26,0,-0.4,0);p.add(up);var lo=new THREE.Group();lo.position.set(0,-0.8,0);lo.add(seg(0.22,0.75,0.22,0,-0.36,0));lo.rotation.x=(Math.random()-0.5)*1.6;p.add(lo);p.rotation.set((Math.random()-0.5)*1.8,(Math.random()-0.5)*0.8,(Math.random()-0.5)*1.8);return p}
- var torso=seg(0.85,1.05,0.45,0,1.55,0);g.add(torso);
- var hips=seg(0.8,0.4,0.42,0,0.95,0);g.add(hips);
- var head=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),mat);head.position.set(0,2.35,0);head.castShadow=true;g.add(head);
- g.add(limb(-0.58,1.95));g.add(limb(0.58,1.95));g.add(limb(-0.24,0.8));g.add(limb(0.24,0.8));
- g.visible=false;scene.add(g);return {g:g,inUse:false,spin:0};
+ var JN=['pelvis','chest','head','shL','elL','haL','shR','elR','haR','knL','ftL','knR','ftR'];
+ var SEGS=[['pelvis','chest',0.34],['chest','head',0.3],['chest','shL',0.2],['shL','elL',0.17],['elL','haL',0.15],['chest','shR',0.2],['shR','elR',0.17],['elR','haR',0.15],['pelvis','knL',0.19],['knL','ftL',0.17],['pelvis','knR',0.19],['knR','ftR',0.17]];
+ var segMeshes=SEGS.map(function(s){var m=new THREE.Mesh(new THREE.BoxGeometry(s[2]*2,1,s[2]*2),mat);m.castShadow=true;g.add(m);return m});
+ var headMesh=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),mat);headMesh.castShadow=true;g.add(headMesh);
+ [-0.16,0.16].forEach(function(x){var horn=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.42,5),new THREE.MeshStandardMaterial({color:0xe7e5e4,roughness:0.7}));horn.position.set(x,0.3,0);headMesh.add(horn)});
+ g.visible=false;scene.add(g);
+ var doll={g:g,inUse:false,spin:0,pts:{},prev:{},cons:[],mat:mat,segMeshes:segMeshes,headMesh:headMesh,
+  spawn:function(x,z,rotY,tint,scale,meas){
+   doll.inUse=true;g.visible=true;mat.color.setHex(tint||0x4a3826);
+   var H=(meas&&meas.height?meas.height:3.2)*(scale||1);var leg=(meas&&meas.leg?meas.leg*(scale||1):H*0.5);var torso=(meas&&meas.torso?meas.torso*(scale||1):H*0.32);
+   var fx=Math.sin(rotY),fz=Math.cos(rotY),rx=fz,rz=-fx;
+   function P(lx,ly,lz){return new THREE.Vector3(x+ (lx*rx+lz*fx),ly,z+(lx*rz+lz*fz))}
+   var hipY=leg,chestY=leg+torso*0.62,headY=leg+torso+0.28;
+   var off={pelvis:P(0,hipY,0),chest:P(0,chestY,0),head:P(0,headY,0),
+    shL:P(-torso*0.55,chestY-0.05,0),elL:P(-torso*0.55-0.3,chestY-torso*0.55,0.1),haL:P(-torso*0.55-0.42,chestY-torso*1.05,0.2),
+    shR:P(torso*0.55,chestY-0.05,0),elR:P(torso*0.55+0.3,chestY-torso*0.55,0.1),haR:P(torso*0.55+0.42,chestY-torso*1.05,0.2),
+    knL:P(-0.22,leg*0.5,0.05),ftL:P(-0.24,0.06,0.3),knR:P(0.22,leg*0.5,-0.05),ftR:P(0.24,0.06,-0.25)};
+   doll.pts={};doll.prev={};
+   JN.forEach(function(j){doll.pts[j]=off[j];doll.prev[j]=off[j].clone().add(new THREE.Vector3(-fx*0.055,0.012,-fz*0.055))});
+   doll.cons=SEGS.map(function(s){return [s[0],s[1],off[s[0]].distanceTo(off[s[1]])]});
+   doll.syncMeshes();
+  },
+  syncMeshes:function(){
+   var up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),mid=new THREE.Vector3();
+   SEGS.forEach(function(s,i){var a=doll.pts[s[0]],b=doll.pts[s[1]];if(!a||!b)return;var m=segMeshes[i];dir.subVectors(b,a);var len=Math.max(0.05,dir.length());mid.addVectors(a,b).multiplyScalar(0.5);m.position.copy(mid);m.scale.y=len;m.quaternion.setFromUnitVectors(up,dir.normalize())});
+   if(doll.pts.head)headMesh.position.copy(doll.pts.head);
+  },
+  step:function(dt){
+   if(!doll.inUse)return;dt=Math.min(dt,0.033);
+   JN.forEach(function(j){var p=doll.pts[j],pr=doll.prev[j];if(!p||!pr)return;var vx=(p.x-pr.x)*0.985,vy=(p.y-pr.y)*0.985,vz=(p.z-pr.z)*0.985;pr.copy(p);p.x+=vx;p.y+=vy-24*dt*dt;p.z+=vz;if(p.y<0.22)p.y=0.22});
+   for(var it=0;it<3;it++){doll.cons.forEach(function(c){var a=doll.pts[c[0]],b=doll.pts[c[1]];if(!a||!b)return;var dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;var d=Math.sqrt(dx*dx+dy*dy+dz*dz)||0.0001;var diff=(d-c[2])/d*0.5;a.x+=dx*diff;a.y+=dy*diff;a.z+=dz*diff;b.x-=dx*diff;b.y-=dy*diff;b.z-=dz*diff});
+    JN.forEach(function(j){var p=doll.pts[j];if(p&&p.y<0.22)p.y=0.22})}
+   doll.syncMeshes();
+  }};
+ return doll;
 }
 if(typeof getCapsule==='function'){getCapsule=function(){for(var i=0;i<HV.caps.length;i++)if(!HV.caps[i].inUse)return HV.caps[i];if(HV.caps.length>=6)return null;var c=hvMakeDoll();HV.caps.push(c);return c}}
 /* ---------- three-mesh-bvh characterMovement approach: capsule depenetration ----------
@@ -2787,6 +3083,7 @@ function hvLoop(now){
  requestAnimationFrame(hvLoop);
  var dt=Math.min(0.05,(now-hvLast)/1000);hvLast=now;
  try{
+  if(typeof GV_BEAMS!=='undefined')for(var bi2=0;bi2<GV_BEAMS.length;bi2++)GV_BEAMS[bi2].rotation.y+=dt*0.7;
   hvCapsuleSolve();
   if(typeof S!=='undefined'&&S&&typeof wardenGroup!=='undefined'&&wardenGroup){
    var wp=wardenGroup.position,sp=0;
@@ -2808,7 +3105,9 @@ setInterval(function(){
  }catch(e){}
 },400);
 /* boot */
-setTimeout(function(){hvLoadTextures();hvLoadProps();hvLoadEnv();hvStatus()},800);
+/* Delayed to 4 s (was 0.8 s): texture/HDR/prop loads used to compete with the character
+   GLBs for the main thread in the critical first seconds; heroes settle first now. */
+setTimeout(function(){hvLoadTextures();hvLoadProps();hvLoadEnv();hvStatus()},4000);
 requestAnimationFrame(hvLoop);
 </script>
 </body>
